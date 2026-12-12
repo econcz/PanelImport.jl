@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/><meta name="referrer" content="no-referrer"/><title>Examples · PanelImport.jl</title><meta name="title" content="Examples · PanelImport.jl"/><meta property="og:title" content="Examples · PanelImport.jl"/><meta property="twitter:title" content="Examples · PanelImport.jl"/><meta name="description" content="Documentation for PanelImport.jl."/><meta property="og:description" content="Documentation for PanelImport.jl."/><meta property="twitter:description" content="Documentation for PanelImport.jl."/><meta property="og:url" content="https://econcz.github.io/PanelImport.jl/examples/"/><meta property="twitter:url" content="https://econcz.github.io/PanelImport.jl/examples/"/><link rel="canonical" href="https://econcz.github.io/PanelImport.jl/examples/"/><script data-outdated-warner src="../assets/warner.js"></script><link href="https://cdnjs.cloudflare.com/ajax/libs/lato-font/3.0.0/css/lato-font.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/juliamono/0.63.2/juliamono.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/fontawesome.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/solid.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/brands.min.css" rel="stylesheet" type="text/css"/><link href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.8/katex.min.css" rel="stylesheet" type="text/css"/><script>documenterBaseURL=".."</script><script src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.6/require.min.js" data-main="../assets/documenter.js"></script><script src="../search_index.js"></script><script src="../siteinfo.js"></script><script src="../../versions.js"></script><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../assets/themes/catppuccin-mocha.css" data-theme-name="catppuccin-mocha"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../assets/themes/catppuccin-macchiato.css" data-theme-name="catppuccin-macchiato"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../assets/themes/catppuccin-frappe.css" data-theme-name="catppuccin-frappe"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../assets/themes/catppuccin-latte.css" data-theme-name="catppuccin-latte"/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../assets/themes/documenter-dark.css" data-theme-name="documenter-dark" data-theme-primary-dark/><link class="docs-theme-link" rel="stylesheet" type="text/css" href="../assets/themes/documenter-light.css" data-theme-name="documenter-light" data-theme-primary/><script src="../assets/themeswap.js"></script></head><body><div id="documenter"><nav class="docs-sidebar"><div class="docs-package-name"><span class="docs-autofit"><a href="../">PanelImport.jl</a></span></div><button class="docs-search-query input is-rounded is-small is-clickable my-2 mx-auto py-1 px-2" id="documenter-search-query">Search docs (Ctrl + /)</button><ul class="docs-menu"><li><a class="tocitem" href="../">Home</a></li><li><a class="tocitem" href="../method/">How PanelImport Works</a></li><li class="is-active"><a class="tocitem" href>Examples</a><ul class="internal"><li><a class="tocitem" href="#1-a-wide-excel-sheet-one-column-per-year"><span>1. A Wide Excel Sheet, One Column per Year</span></a></li><li><a class="tocitem" href="#2-a-semicolon-delimited-file-with-a-title-decimal-commas-and-notes"><span>2. A Semicolon-Delimited File with a Title, Decimal Commas and Notes</span></a></li><li><a class="tocitem" href="#3-a-header-of-two-rows-years-over-quarters"><span>3. A Header of Two Rows, Years over Quarters</span></a></li><li><a class="tocitem" href="#4-a-long-table-of-daily-data"><span>4. A Long Table of Daily Data</span></a></li><li><a class="tocitem" href="#5-the-layout-of-the-imf-world-economic-outlook-database"><span>5. The Layout of the IMF World Economic Outlook Database</span></a></li><li><a class="tocitem" href="#6-selecting-and-renaming-units"><span>6. Selecting and Renaming Units</span></a></li><li><a class="tocitem" href="#7-a-eurostat-tsv-file"><span>7. A Eurostat TSV File</span></a></li><li><a class="tocitem" href="#8-monthly-data-as-yearly-averages"><span>8. Monthly Data as Yearly Averages</span></a></li><li><a class="tocitem" href="#9-periods-as-strings-tstring"><span>9. Periods as Strings: <code>tstring</code></span></a></li><li><a class="tocitem" href="#10-errors"><span>10. Errors</span></a></li></ul></li><li><a class="tocitem" href="../reference/">User Reference</a></li><li><a class="tocitem" href="../troubleshooting/">Troubleshooting and Limitations</a></li><li><a class="tocitem" href="../versions/">Differences and Changes</a></li><li><a class="tocitem" href="../citing/">Citing and License</a></li><li><a class="tocitem" href="../api/">API</a></li></ul><div class="docs-version-selector field has-addons"><div class="control"><span class="docs-label button is-static is-size-7">Version</span></div><div class="docs-selector control is-expanded"><div class="select is-fullwidth is-size-7"><select id="documenter-version-selector"></select></div></div></div></nav><div class="docs-main"><header class="docs-navbar"><a class="docs-sidebar-button docs-navbar-link fa-solid fa-bars is-hidden-desktop" id="documenter-sidebar-button" href="#"></a><nav class="breadcrumb"><ul class="is-hidden-mobile"><li class="is-active"><a href>Examples</a></li></ul><ul class="is-hidden-tablet"><li class="is-active"><a href>Examples</a></li></ul></nav><div class="docs-right"><a class="docs-navbar-link" href="https://github.com/econcz/PanelImport.jl" title="View the repository on GitHub"><span class="docs-icon fa-brands"></span><span class="docs-label is-hidden-touch">GitHub</span></a><a class="docs-navbar-link" href="https://github.com/econcz/PanelImport.jl/blob/main/docs/src/examples.md" title="Edit source on GitHub"><span class="docs-icon fa-solid"></span></a><a class="docs-settings-button docs-navbar-link fa-solid fa-gear" id="documenter-settings-button" href="#" title="Settings"></a><a class="docs-article-toggle-button fa-solid fa-chevron-up" id="documenter-article-toggle-button" href="javascript:;" title="Collapse all docstrings"></a></div></header><article class="content" id="documenter-page"><h1 id="examples"><a class="docs-heading-anchor" href="#examples">Examples</a><a id="examples-1"></a><a class="docs-heading-anchor-permalink" href="#examples" title="Permalink"></a></h1><p>Examples 1–6 are those of the help file of Stata&#39;s <code>xtimportu</code>; Examples 7–9 read files of its certification set. The output shown was produced by running them with PanelImport.jl 1.0.0 (Julia 1.13.4, macOS arm64). The files of Examples 1, 3 and 4 were created by Stata as in the help file and are shipped in <code>test/data/examples</code>, those of Examples 7–9 are shipped in <code>test/data/in</code>; Examples 2, 5 and 6 write their files into the working directory. Stata&#39;s results are the same (the same units, periods and values; Stata shows quarters as <code>2020q1</code> where Julia has the <code>Date</code> of the first day). Each example starts from</p><pre><code class="language-julia hljs">using PanelImport, DataFrames
+E = joinpath(pkgdir(PanelImport), &quot;test&quot;, &quot;data&quot;, &quot;examples&quot;)
+T = joinpath(pkgdir(PanelImport), &quot;test&quot;, &quot;data&quot;, &quot;in&quot;)</code></pre><p>The notes and the summary line are logged with <code>@info</code> (<code>quiet = true</code> silences them).</p><h2 id="1-a-wide-excel-sheet-one-column-per-year"><a class="docs-heading-anchor" href="#1-a-wide-excel-sheet-one-column-per-year">1. A Wide Excel Sheet, One Column per Year</a><a id="1-a-wide-excel-sheet-one-column-per-year-1"></a><a class="docs-heading-anchor-permalink" href="#1-a-wide-excel-sheet-one-column-per-year" title="Permalink"></a></h2><p>Grunfeld&#39;s investment data (10 firms, 1935–1954) as a sheet with the columns company, 1935, 1936, ..., 1954 (Stata: <code>webuse grunfeld</code>, <code>reshape wide</code>, <code>export excel</code>):</p><pre><code class="language-julia hljs">d = panelimport(joinpath(E, &quot;grunfeld.xlsx&quot;); generate = &quot;invest&quot;, float = true)
+first(d, 3)</code></pre><p>Output:</p><pre><code class="language-text hljs">[ Info: (wide table, header in row 1: 10 unit(s), 20 yearly period(s) 1935-1954, 1 variable(s), 200 observations)
+3×3 DataFrame
+ Row │ unit      year   invest
+     │ Float64?  Int64  Float32?
+─────┼───────────────────────────
+   1 │      1.0   1935     317.6
+   2 │      1.0   1936     391.8
+   3 │      1.0   1937     410.6</code></pre><p>The company numbers are numeric identifiers (<code>Float64</code>, as Stata makes them numeric), the years an <code>Int</code> and the values <code>Float32</code> (<code>float = true</code>). The stored results of Stata (<code>r()</code>) are the metadata <code>&quot;panelimport&quot;</code>:</p><pre><code class="language-julia hljs">m = metadata(d, &quot;panelimport&quot;)
+(m[&quot;N&quot;], m[&quot;N_g&quot;], m[&quot;T&quot;], m[&quot;first&quot;], m[&quot;last&quot;], m[&quot;layout&quot;], m[&quot;varlist&quot;])</code></pre><p>Output:</p><pre><code class="language-text hljs">(200, 10, 20, &quot;1935&quot;, &quot;1954&quot;, &quot;wide&quot;, &quot;invest&quot;)</code></pre><p>Stata: <code>xtimportu excel grunfeld.xlsx, clear generate(invest) float</code>.</p><h2 id="2-a-semicolon-delimited-file-with-a-title-decimal-commas-and-notes"><a class="docs-heading-anchor" href="#2-a-semicolon-delimited-file-with-a-title-decimal-commas-and-notes">2. A Semicolon-Delimited File with a Title, Decimal Commas and Notes</a><a id="2-a-semicolon-delimited-file-with-a-title-decimal-commas-and-notes-1"></a><a class="docs-heading-anchor-permalink" href="#2-a-semicolon-delimited-file-with-a-title-decimal-commas-and-notes" title="Permalink"></a></h2><pre><code class="language-julia hljs">write(&quot;gdp.csv&quot;, &quot;Table 1. Real GDP growth, percent\n\n&quot;,
+      &quot;Country;2020Q1;2020Q2;2020Q3\n&quot;, &quot;Austria;-2,4;-11,8;11,3\n&quot;,
+      &quot;Czechia;-3,1;-8,9;n/a\n\n&quot;, &quot;Note: preliminary\n&quot;)
+panelimport(&quot;gdp.csv&quot;; dpcomma = true)</code></pre><p>Output:</p><pre><code class="language-text hljs">[ Info: (wide table, header in row 2: 2 unit(s), 3 quarterly period(s) 2020q1-2020q3, 1 variable(s), 6 observations)
+6×3 DataFrame
+ Row │ unit     quarter     value
+     │ String   Date        Float64?
+─────┼────────────────────────────────
+   1 │ Austria  2020-01-01       -2.4
+   2 │ Austria  2020-04-01      -11.8
+   3 │ Austria  2020-07-01       11.3
+   4 │ Czechia  2020-01-01       -3.1
+   5 │ Czechia  2020-04-01       -8.9
+   6 │ Czechia  2020-07-01  missing</code></pre><p>The header is in row 2 because empty lines of delimited text are skipped, as in Stata. The title and the note are left out, and <code>n/a</code> is a missing value. Without <code>dpcomma</code>, the decimal commas are detected (the file is delimited by semicolons and no number has a decimal point), and a note says so; <code>tstring = true</code> gives the quarters as strings (Stata&#39;s <code>tstring</code>):</p><pre><code class="language-julia hljs">panelimport(&quot;gdp.csv&quot;; tstring = true)</code></pre><p>Output:</p><pre><code class="language-text hljs">[ Info: (wide table, header in row 2: 2 unit(s), 3 quarterly period(s) 2020q1-2020q3, 1 variable(s), 6 observations)
+[ Info: note: commas were read as decimal separators (no cell has a decimal point)
+6×3 DataFrame
+ Row │ unit     quarter  value
+     │ String   String   Float64?
+─────┼─────────────────────────────
+   1 │ Austria  2020-Q1       -2.4
+   2 │ Austria  2020-Q2      -11.8
+   3 │ Austria  2020-Q3       11.3
+   4 │ Czechia  2020-Q1       -3.1
+   5 │ Czechia  2020-Q2       -8.9
+   6 │ Czechia  2020-Q3  missing</code></pre><h2 id="3-a-header-of-two-rows-years-over-quarters"><a class="docs-heading-anchor" href="#3-a-header-of-two-rows-years-over-quarters">3. A Header of Two Rows, Years over Quarters</a><a id="3-a-header-of-two-rows-years-over-quarters-1"></a><a class="docs-heading-anchor-permalink" href="#3-a-header-of-two-rows-years-over-quarters" title="Permalink"></a></h2><p>A sheet with <code>Region</code>, 2020 (over Q1–Q4) and 2021 (over Q1–Q2), the years in merged cells (Stata: <code>putexcel</code>):</p><pre><code class="language-julia hljs">panelimport(joinpath(E, &quot;quarters.xlsx&quot;))</code></pre><p>Output:</p><pre><code class="language-text hljs">[ Info: (wide table, header in row 1: 2 unit(s), 6 quarterly period(s) 2020q1-2021q2, 1 variable(s), 12 observations)
+12×3 DataFrame
+ Row │ unit    quarter     value
+     │ String  Date        Float64?
+─────┼──────────────────────────────
+   1 │ North   2020-01-01       1.0
+   2 │ North   2020-04-01       2.0
+   3 │ North   2020-07-01       3.0
+   4 │ North   2020-10-01       4.0
+   5 │ North   2021-01-01       5.0
+   6 │ North   2021-04-01       6.0
+   7 │ South   2020-01-01       7.0
+   8 │ South   2020-04-01       8.0
+   9 │ South   2020-07-01       9.0
+  10 │ South   2020-10-01      10.0
+  11 │ South   2021-01-01      11.0
+  12 │ South   2021-04-01      12.0</code></pre><p>The year 2020 of the first header row extends over the empty (merged) cells to its right, and the quarters of the second row complete the periods.</p><h2 id="4-a-long-table-of-daily-data"><a class="docs-heading-anchor" href="#4-a-long-table-of-daily-data">4. A Long Table of Daily Data</a><a id="4-a-long-table-of-daily-data-1"></a><a class="docs-heading-anchor-permalink" href="#4-a-long-table-of-daily-data" title="Permalink"></a></h2><p>Stata&#39;s <code>sysuse sp500</code> exported as <code>date,open,close</code>:</p><pre><code class="language-julia hljs">first(panelimport(joinpath(E, &quot;sp500.csv&quot;)), 3)</code></pre><p>Output:</p><pre><code class="language-text hljs">[ Info: (long table, header in row 1: 1 unit(s), 248 daily period(s) 02jan2001-31dec2001, 2 variable(s), 248 observations)
+3×3 DataFrame
+ Row │ date        open      close
+     │ Date        Float64?  Float64?
+─────┼────────────────────────────────
+   1 │ 2001-01-02   1320.28   1283.27
+   2 │ 2001-01-03   1283.27   1347.56
+   3 │ 2001-01-04   1347.56   1333.34</code></pre><p>A single series has no unit variable; the dates are <code>Date</code>s, and every numeric column is a value variable.</p><h2 id="5-the-layout-of-the-imf-world-economic-outlook-database"><a class="docs-heading-anchor" href="#5-the-layout-of-the-imf-world-economic-outlook-database">5. The Layout of the IMF World Economic Outlook Database</a><a id="5-the-layout-of-the-imf-world-economic-outlook-database-1"></a><a class="docs-heading-anchor-permalink" href="#5-the-layout-of-the-imf-world-economic-outlook-database" title="Permalink"></a></h2><p>Tab-delimited text with an .xls extension, as the WEO exports:</p><pre><code class="language-julia hljs">write(&quot;weo.xls&quot;,
+      &quot;WEO Country Code\tISO\tWEO Subject Code\tCountry\tSubject Descriptor\tUnits\t2020\t2021\tEstimates Start After\n&quot;,
+      &quot;935\tCZE\tNGDP_RPCH\tCzech Republic\tGross domestic product, constant prices\tPercent change\t-5.5\t3.5\t2021\n&quot;,
+      &quot;935\tCZE\tLUR\tCzech Republic\tUnemployment rate\tPercent of total labor force\t2.6\t2.8\t2021\n&quot;,
+      &quot;936\tSVK\tNGDP_RPCH\tSlovak Republic\tGross domestic product, constant prices\tPercent change\t-3.3\t4.9\t2021\n&quot;,
+      &quot;936\tSVK\tLUR\tSlovak Republic\tUnemployment rate\tPercent of total labor force\t6.7\tn/a\t2021\n&quot;,
+      &quot;\nInternational Monetary Fund, World Economic Outlook Database\n&quot;)
+panelimport(&quot;weo.xls&quot;)</code></pre><p>Output:</p><pre><code class="language-text hljs">[ Info: note: weo.xls is a text file; it is read as delimited
+[ Info: (wide table, header in row 1: 4 unit(s), 2 yearly period(s) 2020-2021, 1 variable(s), 8 observations)
+8×6 DataFrame
+ Row │ weocountrycode  iso     weosubjectcode  estimatesstartafter  year   value
+     │ Float64?        String  String          Float64?             Int64  Float64?
+─────┼───────────────────────────────────────────────────────────────────────────────
+   1 │          935.0  CZE     LUR                          2021.0   2020        2.6
+   2 │          935.0  CZE     LUR                          2021.0   2021        2.8
+   3 │          935.0  CZE     NGDP_RPCH                    2021.0   2020       -5.5
+   4 │          935.0  CZE     NGDP_RPCH                    2021.0   2021        3.5
+   5 │          936.0  SVK     LUR                          2021.0   2020        6.7
+   6 │          936.0  SVK     LUR                          2021.0   2021  missing
+   7 │          936.0  SVK     NGDP_RPCH                    2021.0   2020       -3.3
+   8 │          936.0  SVK     NGDP_RPCH                    2021.0   2021        4.9</code></pre><p>The units are <code>weocountrycode</code>, <code>iso</code> and <code>weosubjectcode</code> (the shortest set of varying identifiers, from the left, that identifies the rows); <code>estimatesstartafter</code> is constant and kept. One variable per subject, labeled by the descriptor and the units, with the ISO code as the unit and the country name kept:</p><pre><code class="language-julia hljs">w = panelimport(&quot;weo.xls&quot;; panel = &quot;iso&quot;, keep = &quot;country&quot;,
+                series = &quot;weosubjectcode&quot;, labels = [&quot;subjectdescriptor&quot;, &quot;units&quot;])
+colmetadata(w, &quot;lur&quot;, &quot;label&quot;)</code></pre><p>Output:</p><pre><code class="language-text hljs">[ Info: note: weo.xls is a text file; it is read as delimited
+[ Info: (wide table, header in row 1: 2 unit(s), 2 yearly period(s) 2020-2021, 2 variable(s), 4 observations)
+4×5 DataFrame
+ Row │ unit    country          year   lur        ngdp_rpch
+     │ String  String           Int64  Float64?   Float64?
+─────┼──────────────────────────────────────────────────────
+   1 │ CZE     Czech Republic    2020        2.6       -5.5
+   2 │ CZE     Czech Republic    2021        2.8        3.5
+   3 │ SVK     Slovak Republic   2020        6.7       -3.3
+   4 │ SVK     Slovak Republic   2021  missing          4.9
+
+&quot;Unemployment rate; Percent of total labor force&quot;</code></pre><h2 id="6-selecting-and-renaming-units"><a class="docs-heading-anchor" href="#6-selecting-and-renaming-units">6. Selecting and Renaming Units</a><a id="6-selecting-and-renaming-units-1"></a><a class="docs-heading-anchor-permalink" href="#6-selecting-and-renaming-units" title="Permalink"></a></h2><pre><code class="language-julia hljs">r = panelimport(&quot;weo.xls&quot;; regex = &quot;CZE|SVK&quot;, encode = &quot;Czechia|Slovakia&quot;,
+                panel = &quot;iso&quot;, series = &quot;weosubjectcode&quot;)
+m = metadata(r, &quot;panelimport&quot;)
+(m[&quot;varlist&quot;], m[&quot;encoding&quot;], m[&quot;delimiter&quot;])</code></pre><p>Output:</p><pre><code class="language-text hljs">[ Info: note: weo.xls is a text file; it is read as delimited
+[ Info: (wide table, header in row 1: 2 unit(s), 2 yearly period(s) 2020-2021, 2 variable(s), 4 observations)
+4×4 DataFrame
+ Row │ unit      year   lur        ngdp_rpch
+     │ String    Int64  Float64?   Float64?
+─────┼───────────────────────────────────────
+   1 │ Czechia    2020        2.6       -5.5
+   2 │ Czechia    2021        2.8        3.5
+   3 │ Slovakia   2020        6.7       -3.3
+   4 │ Slovakia   2021  missing          4.9
+
+(&quot;lur ngdp_rpch&quot;, &quot;utf-8&quot;, &quot;tab&quot;)</code></pre><p>Stata&#39;s <code>saving(weo.dta, replace)</code> corresponds to writing the returned <code>DataFrame</code> (e.g. with ReadStatTables.jl&#39;s <code>writestat</code> or CSV.jl).</p><h2 id="7-a-eurostat-tsv-file"><a class="docs-heading-anchor" href="#7-a-eurostat-tsv-file">7. A Eurostat TSV File</a><a id="7-a-eurostat-tsv-file-1"></a><a class="docs-heading-anchor-permalink" href="#7-a-eurostat-tsv-file" title="Permalink"></a></h2><p>The first column joins the identifiers and the time dimension (<code>freq,unit,na_item,geo\TIME_PERIOD</code>), and some values carry flags (e.g. <code>4254930.0 p</code>, provisional), which are ignored:</p><pre><code class="language-julia hljs">first(panelimport(joinpath(T, &quot;es&quot;, &quot;gdp.tsv&quot;); noempty = true), 3)</code></pre><p>Output:</p><pre><code class="language-text hljs">[ Info: note: the identifiers joined in column 1 are split at the commas
+[ Info: note: 76 observation(s) without values dropped
+[ Info: (wide table, header in row 1: 4 unit(s), 51 yearly period(s) 1991-2025, 1 variable(s), 128 observations)
+3×6 DataFrame
+ Row │ unit    freq    unit_2   na_item  year   value
+     │ String  String  String   String   Int64  Float64?
+─────┼─────────────────────────────────────────────────────────
+   1 │ AT      A       CP_MEUR  B1GQ      1995       1.83629e5
+   2 │ AT      A       CP_MEUR  B1GQ      1996       1.85945e5
+   3 │ AT      A       CP_MEUR  B1GQ      1997  186913.0</code></pre><p>The constant identifiers (<code>freq</code>, <code>unit</code>, <code>na_item</code>) are kept; the geographic unit is <code>unit</code>, and Eurostat&#39;s own <code>unit</code> becomes <code>unit_2</code>. As in Stata, <code>T</code> counts the periods of the header (51), while <code>first</code> and <code>last</code> (and the range of the summary line) are those of the remaining observations. (The values are 183629.2 and 185944.9; the <code>DataFrame</code> display shortens them.)</p><h2 id="8-monthly-data-as-yearly-averages"><a class="docs-heading-anchor" href="#8-monthly-data-as-yearly-averages">8. Monthly Data as Yearly Averages</a><a id="8-monthly-data-as-yearly-averages-1"></a><a class="docs-heading-anchor-permalink" href="#8-monthly-data-as-yearly-averages" title="Permalink"></a></h2><p>A FRED download (<code>observation_date</code>, <code>UNRATE</code>) read with <code>tfrequency = &quot;Y&quot;</code>: the months become years, and <code>aggregate</code> combines them:</p><pre><code class="language-julia hljs">first(panelimport(joinpath(T, &quot;fred&quot;, &quot;z&quot;, &quot;monthly.csv&quot;);
+                  tfrequency = &quot;Y&quot;, aggregate = &quot;mean&quot;), 3)</code></pre><p>Output:</p><pre><code class="language-text hljs">[ Info: note: 868 repeated row(s) combined by aggregate(mean)
+[ Info: (long table, header in row 1: 1 unit(s), 79 yearly period(s) 1948-2026, 1 variable(s), 79 observations)
+3×2 DataFrame
+ Row │ year   unrate
+     │ Int64  Float64?
+─────┼─────────────────
+   1 │  1948   3.75
+   2 │  1949   6.05
+   3 │  1950   5.20833</code></pre><p>Without <code>aggregate</code>, the first month of every year is kept, and a note says so:</p><pre><code class="language-julia hljs">first(panelimport(joinpath(T, &quot;fred&quot;, &quot;z&quot;, &quot;monthly.csv&quot;); tfrequency = &quot;Y&quot;), 3)</code></pre><p>Output:</p><pre><code class="language-text hljs">[ Info: note: 868 repeated row(s) left out; aggregate() combines them
+[ Info: (long table, header in row 1: 1 unit(s), 79 yearly period(s) 1948-2026, 1 variable(s), 79 observations)
+3×2 DataFrame
+ Row │ year   unrate
+     │ Int64  Float64?
+─────┼─────────────────
+   1 │  1948       3.4
+   2 │  1949       4.3
+   3 │  1950       6.5</code></pre><h2 id="9-periods-as-strings-tstring"><a class="docs-heading-anchor" href="#9-periods-as-strings-tstring">9. Periods as Strings: <code>tstring</code></a><a id="9-periods-as-strings-tstring-1"></a><a class="docs-heading-anchor-permalink" href="#9-periods-as-strings-tstring" title="Permalink"></a></h2><pre><code class="language-julia hljs">first(panelimport(joinpath(T, &quot;syn&quot;, &quot;two.csv&quot;); tstring = true), 5)</code></pre><p>Output:</p><pre><code class="language-text hljs">[ Info: (wide table, header in row 1: 2 unit(s), 8 quarterly period(s) 2020q1-2021q4, 1 variable(s), 16 observations)
+5×3 DataFrame
+ Row │ unit    quarter  value
+     │ String  String   Float64?
+─────┼───────────────────────────
+   1 │ North   2020-Q1       1.0
+   2 │ North   2020-Q2       2.0
+   3 │ North   2020-Q3       3.0
+   4 │ North   2020-Q4       4.0
+   5 │ North   2021-Q1       5.0</code></pre><p>The rows are still sorted in time order (not in the order of the strings).</p><h2 id="10-errors"><a class="docs-heading-anchor" href="#10-errors">10. Errors</a><a id="10-errors-1"></a><a class="docs-heading-anchor-permalink" href="#10-errors" title="Permalink"></a></h2><p>Invalid options and files that hold no panel throw a <a href="../api/#PanelImport.PanelImportError"><code>PanelImportError</code></a> with Stata&#39;s message and return code:</p><pre><code class="language-julia hljs">e = try
+    panelimport(&quot;gdp.csv&quot;; aggregate = &quot;median&quot;)
+catch err
+    err
+end
+as_dict(e)</code></pre><p>Output:</p><pre><code class="language-text hljs">Dict{String, Any} with 2 entries:
+  &quot;code&quot; =&gt; 198
+  &quot;error&quot; =&gt; &quot;aggregate() must be mean, sum, first, last, min or max&quot;</code></pre></article><nav class="docs-footer"><a class="docs-footer-prevpage" href="../method/">« How PanelImport Works</a><a class="docs-footer-nextpage" href="../reference/">User Reference »</a><div class="flexbox-break"></div><p class="footer-message">Powered by <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> and the <a href="https://julialang.org/">Julia Programming Language</a>.</p></nav></div><div class="modal" id="documenter-settings"><div class="modal-background"></div><div class="modal-card"><header class="modal-card-head"><p class="modal-card-title">Settings</p><button class="delete"></button></header><section class="modal-card-body"><p><label class="label">Theme</label><div class="select"><select id="documenter-themepicker"><option value="auto">Automatic (OS)</option><option value="documenter-light">documenter-light</option><option value="documenter-dark">documenter-dark</option><option value="catppuccin-latte">catppuccin-latte</option><option value="catppuccin-frappe">catppuccin-frappe</option><option value="catppuccin-macchiato">catppuccin-macchiato</option><option value="catppuccin-mocha">catppuccin-mocha</option></select></div></p><hr/><p>This document was generated with <a href="https://github.com/JuliaDocs/Documenter.jl">Documenter.jl</a> version 1.20.0 on <span class="colophon-date" title="Saturday 12 December 2026 12:08">Saturday 12 December 2026</span>. Using Julia version 1.13.5.</p></section><footer class="modal-card-foot"></footer></div></div></div></body></html>
