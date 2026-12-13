@@ -3,7 +3,7 @@
 
 The exception thrown by [`panelimport`](@ref) for invalid options and files
 that hold no panel. It has the fields `message` (a `String`, the message of
-Stata's `xtimportu` 2.0.2 followed by its return code, as in
+Stata's `xtimportu` 2.0.3 followed by its return code, as in
 *worksheet Data not found (r(601))*) and `code` (Stata's return code, an
 `Int`, or `nothing`), and [`as_dict`](@ref) returns them as a `Dict`. The
 suffix ` (r(<code>))` is added by the constructor when a `code` is given

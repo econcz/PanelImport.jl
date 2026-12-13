@@ -15,13 +15,13 @@ the results that Stata stores in `r()` its table metadata `"panelimport"`.
 Errors throw a [`PanelImportError`](@ref) with Stata's message and return
 code.
 
-The Julia port of Stata's xtimportu 2.0.2; see [`panelimport`](@ref),
+The Julia port of Stata's xtimportu 2.0.3; see [`panelimport`](@ref),
 [`PanelImportError`](@ref) and [`as_dict`](@ref). The same function exists
 for Stata ([xtimportu](https://github.com/econcz/stata-xtimportu)), R
 ([rpanelimport](https://github.com/econcz/rpanelimport)), Python
 ([pypanelimport](https://github.com/econcz/pypanelimport)) and
 MATLAB/GNU Octave ([mpanelimport](https://github.com/econcz/mpanelimport)),
-all version 2.0.2.
+all version 2.0.3.
 """
 module PanelImport
 

@@ -99,8 +99,8 @@ end
 
 @testset "PanelImport.jl" begin
 
-@testset "the package version is 2.0.2" begin
-    @test pkgversion(PanelImport) == v"2.0.2"
+@testset "the package version is 2.0.3" begin
+    @test pkgversion(PanelImport) == v"2.0.3"
 end
 
 @testset "cases of xtimportu 2.0.2 as Stata" begin
@@ -344,7 +344,7 @@ end
     @test d.date == [Date(2023, 2, 28), Date(2024, 2, 29)]
     @test d.flow == [2.0, 4.0]
     @test err("bad_date.csv").code == 459
-    # 3. weeks and days cannot become years, half years, quarters or months
+    # 3. weeks cannot become years, half years, quarters or months
     e = err("repro_week2y.csv"; timevar = "obs", tfrequency = "Y", aggregate = "sum")
     @test e.code == 459
     @test e.message == "weekly periods cannot be converted to yearly periods (r(459))"
@@ -385,6 +385,35 @@ end
     e = err("repro_mid.csv"; panel = "abcde")
     @test e.code == 111
     @test endswith(e.message, " (r(111))")
+end
+
+@testset "fixes of version 2.0.3" begin
+    mktempdir() do tmp
+        f = joinpath(tmp, "input.csv")
+        x = ["X,2024-02-28,2", "X,2024-02-29,3", "X,2024,5"]
+        opts = (panel = "id", timevar = "obs", tfrequency = "Y", quiet = true)
+        for rows in (x, reverse(x))
+            write(f, repeat("note,,\n", 20), "id,Obs.,price\n", join(rows, "\n"),
+                  "\nX,2025-03-04,8\nY,2024-02-28,4\nY,2024-02-29,7\n")
+            d = panelimport(f; opts..., aggregate = "sum")
+            @test metadata(d, "panelimport")["header"] == 21
+            @test metadata(d, "panelimport")["duplicates"] == 1
+            @test d.price == [5, 8, 11]
+            @test panelimport(f; opts...).price == [5, 8, 4]
+        end
+        write(f, "id,nm,2020,2021\nA,\"a\rb\r\nc\nd\",1,2\n")
+        d = panelimport(f; panel = "id", keep = "nm", quiet = true)
+        @test d.nm == fill("a\rb\r\nc\nd", 2)
+    end
+    f = joinpath(DATA, "in", "syn2", "dates.xlsx")
+    for cr in ("A0", "B2:A2", "A1:Z9999", "A:C", "A1:")
+        e = try
+            panelimport(f; cellrange = cr, quiet = true)
+        catch err
+            err
+        end
+        @test e isa PanelImportError && e.code == 198
+    end
 end
 
 end

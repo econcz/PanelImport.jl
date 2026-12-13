@@ -160,8 +160,12 @@ function _main(G0::AbstractMatrix{<:AbstractString}, vn0::Vector{String}, hdr::B
     nl = min(R, 500)
     if o.timevar != ""
         hd = fill("", C)
-        for j in 1:C, r in 1:min(R, 20)
-            _name(G[r, j], "") == _name(o.timevar, "-") && (hd[j] = G[r, j])
+        target = _name(o.timevar, "-")
+        for r in 1:R
+            for j in 1:C
+                _name(G[r, j], "") == target && (hd[j] = G[r, j])
+            end
+            any(!isempty, hd) && break
         end
         kv = _cols(_tokens(o.timevar), vn, hd, vn, cc, "timevar()")
         length(kv) != 1 && _err("timevar(): one column required", 198)
@@ -392,7 +396,9 @@ function _long(G, vn, cc, rr, hdr, tcol, F, o)
     tos = o.tostring
     nonnum = 0
     o.series != "" && _err("series() requires a wide table", 198)
-    P = _perv(G[:, tcol], mask, F)
+    P = _perv(G[:, tcol], mask, 365.0)
+    daily = P[:, 2] .== 365
+    _days!(P, F, mask)
     # the header is the row above the first period of any frequency, or the
     # row of the name of timevar() above it (before the frequency selection)
     d1 = findfirst(<(MV), view(P, :, 2))
@@ -452,6 +458,14 @@ function _long(G, vn, cc, rr, hdr, tcol, F, o)
     # one row per unit and period (aggregate() combines repeated rows)
     key = !isempty(pcol) ? _key(S[:, pcol]) : fill("", length(Dr))
     u, ng = _group(key .* "\x1f" .* _intstr.(tv))
+    # A reported period takes precedence over converted days for this key.
+    if F <= 12 && any(daily[Dr]) && !all(daily[Dr])
+        reported = falses(ng)
+        reported[u[.!daily[Dr]]] .= true
+        keep = .!daily[Dr] .| .!reported[u]
+        Dr = Dr[keep]; S = S[keep, :]; X = X[keep, :]
+        tv = tv[keep]; u = u[keep]
+    end
     rep = zeros(Int, ng)
     for i in eachindex(Dr)
         rep[u[i]] == 0 && (rep[u[i]] = i)

@@ -51,7 +51,7 @@ end
 Import time series and panel data from a non-trivial spreadsheet or text
 file (Excel, delimited text, IMF World Economic Outlook exports, Stata
 datasets) as units, a time variable and values: the Julia port of Stata's
-`xtimportu` 2.0.2.
+`xtimportu` 2.0.3.
 
 The file is read as a grid of strings; the header with the time periods
 ("wide" tables, also two rows of years over quarters or months) or the time
@@ -73,14 +73,16 @@ sorted by the units and time.
   identifiers kept (default: the constant ones); `series`: a column whose
   values name the series, each a variable; `labels`: columns whose values
   label the variables of `series`; `timevar`: the time column of a long
-  table.
+  table. A named column can start below row 20.
 - `regex`, `encode`: keep the rows whose identifiers match a regular
   expression; relabel the matches of its alternatives (`"a|b"`) with the
   names of `encode` (`"A|B"`).
 - `tformat`: a mask such as `"YQ"` or `"DMY"` for the periods instead of the
   automatic recognition (a subset of Stata's masks).
 - `tfrequency`: `"Y"`, `"H"`, `"Q"`, `"M"`, `"W"` or `"D"` (default: the most
-  frequent one).
+  frequent one). In long tables, a reported year, half year, quarter or
+  month takes precedence over days converted to it for that unit before
+  aggregation. Weeks cannot be converted to those periods, nor days to weeks.
 - `tstring`: the periods as strings: `"2020"`, `"2020-H1"`, `"2020-Q1"`,
   `"2020-M1"`, `"2020-W5"`, `"2020-01-31"`.
 - `generate`: the name of the value variable; with `series` or several value
@@ -95,6 +97,7 @@ sorted by the units and time.
   first row is kept).
 - `sheet` (a name or a position), `cellrange` (e.g. `"A3:D5"`): the sheet and
   range of a workbook (without `sheet`, the first sheet with periods).
+  Reversed or out-of-bounds ranges give error 198.
 - `encoding` (e.g. `"latin1"`), `delimiter` (e.g. `";"` or `"tab"`): of
   delimited text (default: detected).
 - `preformat`: a function of the grid of strings (a `DataFrame` with the

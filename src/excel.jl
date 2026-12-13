@@ -24,14 +24,18 @@ function _colnumber(s::AbstractString)
     n
 end
 
-# "B3:D5", "B3" or "B3:" -> (r1, c1, r2, c2); r2, c2 = 0 when open
-function _parse_cellrange(s::AbstractString)
-    m = match(r"^\s*([A-Za-z]*)(\d*)\s*(?::\s*([A-Za-z]*)(\d*))?\s*$", s)
+# A starting cell, an endpoint prefixed by ":", or two ordered endpoints.
+function _parse_cellrange(s::AbstractString, nr, nc)
+    s = strip(s)
+    startswith(s, ":") && (s = "A1" * s)
+    m = match(r"^([A-Za-z]{1,3})0*([0-9]{1,7})(?::([A-Za-z]{1,3})0*([0-9]{1,7}))?$", s)
     m === nothing && throw(PanelImportError("invalid cellrange(): $s"; code = 198))
-    c1 = m[1] == "" ? 1 : _colnumber(m[1])
-    r1 = m[2] == "" ? 1 : parse(Int, m[2])
-    c2 = m[3] === nothing || m[3] == "" ? 0 : _colnumber(m[3])
-    r2 = m[4] === nothing || m[4] == "" ? 0 : parse(Int, m[4])
+    c1 = _colnumber(m[1])
+    r1 = parse(Int, m[2])
+    c2 = m[3] === nothing ? nc : _colnumber(m[3])
+    r2 = m[4] === nothing ? nr : parse(Int, m[4])
+    1 <= r1 <= r2 <= nr && 1 <= c1 <= c2 <= nc ||
+        throw(PanelImportError("invalid cellrange(): $s"; code = 198))
     (r1, c1, r2, c2)
 end
 
@@ -136,7 +140,6 @@ A sheet of a workbook (the first one if `sheet` is `nothing`; a name or a
 position) as a matrix of strings and the column letters.
 """
 function _read_excel(f::AbstractString, sheet, cellrange)
-    cellrange === nothing || _parse_cellrange(String(cellrange))
     _xlguard(() -> _read_excel0(f, sheet, cellrange), f)
 end
 
@@ -211,10 +214,7 @@ end
 # cells (row, col) => text -> a grid from the used range (or cellrange)
 function _cells_grid(cells, r1, c1, r2, c2, cellrange)
     if cellrange !== nothing
-        a1, b1, a2, b2 = _parse_cellrange(String(cellrange))
-        r1, c1 = a1, b1
-        a2 > 0 && (r2 = a2)
-        b2 > 0 && (c2 = b2)
+        r1, c1, r2, c2 = _parse_cellrange(String(cellrange), r2, c2)
     end
     if isempty(cells) && cellrange === nothing
         return fill("", 0, 0), String[]

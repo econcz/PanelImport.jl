@@ -16,7 +16,7 @@ d = panelimport(file; type = nothing, panel = nothing, keep = nothing,
                 preformat = nothing, postformat = nothing, quiet = false)
 ```
 
-`panelimport()` imports time series and panel data from a non-trivial spreadsheet or text file and returns a `DataFrame` with one row per unit and period (see [How PanelImport Works](@ref how-panelimport-works)). The keywords correspond by name to the options of Stata's `xtimportu` 2.0.2 and to the arguments of `panelimport()` in rpanelimport, pypanelimport and mpanelimport ([Correspondence](@ref correspondence-with-stata-r-python-and-matlab)).
+`panelimport()` imports time series and panel data from a non-trivial spreadsheet or text file and returns a `DataFrame` with one row per unit and period (see [How PanelImport Works](@ref how-panelimport-works)). The keywords correspond by name to the options of Stata's `xtimportu` 2.0.3 and to the arguments of `panelimport()` in rpanelimport, pypanelimport and mpanelimport ([Correspondence](@ref correspondence-with-stata-r-python-and-matlab)).
 
 **Columns.** The keywords `panel`, `keep`, `series`, `labels` and `timevar` name columns of the table. A column is named by the name that `panelimport()` gives it (lower case, letters, digits and underscores: `"weosubjectcode"`), by its header text (`"WEO Subject Code"`), by its Excel letter (`"A"`, also for delimited text) or as `"v1"`, `"v2"`, ... (its position in the file); case does not matter. Several columns are given as a string of names separated by blanks (`"iso country"`) or as a vector (`["iso", "country"]`); a name with blanks must be given in a vector.
 
@@ -53,7 +53,7 @@ d = panelimport(file; type = nothing, panel = nothing, keep = nothing,
     A mask for the periods instead of the automatic recognition, made of the letters `Y`, `H`, `Q`, `M`, `W` and `D` in the order of the cells (e.g. `"YQ"` for `2020 3`, `"DMY"` for `31.12.2020`, `"MY"` for `03/2020`), with an optional century before `Y` (`"DM20Y"` for `31.12.20`); the parts may be separated by any non-alphanumeric characters or be fixed-width digits. A subset of Stata's masks.
 
 `tfrequency` : *String* or `nothing`, default = `nothing` \
-    The frequency of the result: `"Y"` (also `"A"`), `"H"` (also `"S"`), `"Q"`, `"M"`, `"W"` or `"D"`, case-insensitive. By default, the most frequent frequency of the header or the time column. In a wide table, columns of other frequencies are left out, and a header of repeated or merged years is read by the position of the sub-periods within each year; in a long table without rows of this frequency, half years, quarters and months are converted to it (and combined by `aggregate`); weeks and days cannot be converted to years, half years, quarters or months (*weekly periods cannot be converted to yearly periods*, 459). Another value throws `tfrequency() must be Y, H, Q, M, W or D` (198).
+    The frequency of the result: `"Y"` (also `"A"`), `"H"` (also `"S"`), `"Q"`, `"M"`, `"W"` or `"D"`, case-insensitive. By default, the most frequent frequency of the header or the time column. In a wide table, columns of other frequencies are left out, and a header of repeated or merged years is read by the position of the sub-periods within each year; in a long table without rows of this frequency, half years, quarters and months are converted to it (and combined by `aggregate`). For each unit and period, a reported year, half year, quarter or month takes precedence over daily observations. Where no such row exists, days can be converted to the requested frequency before aggregation. Weeks cannot be converted to these periods, nor days to weeks (459). Another value throws `tfrequency() must be Y, H, Q, M, W or D` (198).
 
 `tstring` : *Bool*, default = `false` \
     The time variable as strings: `"2020"`, `"2020-H1"`, `"2020-Q1"`, `"2020-M1"`, `"2020-W5"`, `"2020-01-31"`. The rows are still sorted in time order.
@@ -89,7 +89,7 @@ d = panelimport(file; type = nothing, panel = nothing, keep = nothing,
     The worksheet of a workbook, by name (case-insensitive if no name matches exactly) or by position. Without it, the first sheet is read, or the next one with periods if the first has none (with a note). `worksheet … not found` (601) otherwise.
 
 `cellrange` : *String* or `nothing`, default = `nothing` \
-    The range of a workbook that is read: `"B3:D5"`, `"B3"` or `"B3:"` (from B3 to the end of the used range).
+    The range of a workbook that is read: `"B3:D5"`, `"B3"` (from B3 onward) or `":D5"` (through D5). Reversed or out-of-bounds ranges give error 198.
 
 `encoding` : *String* or `nothing`, default = `nothing` \
     The encoding of delimited text: `"utf-8"`, `"utf-16le"`, `"utf-16be"`, `"utf-16"` or `"latin1"` (also `"iso-8859-1"`, `"windows-1252"`, `"cp1252"`). By default, detected from the byte-order mark, the pattern of zero bytes (UTF-16 without a mark) and the validity of UTF-8.

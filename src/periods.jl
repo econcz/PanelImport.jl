@@ -391,19 +391,20 @@ end
 # days that are all first (or all last) days of months become months,
 # quarters, half years or years; tfrequency() converts days directly
 function _days!(P::Matrix{Float64}, F::Float64, mask::AbstractString)
+    F == 365 && return P
     i = findall(==(365.0), view(P, :, 2))
     isempty(i) && return P
     t = P[i, 1]
     m = _month.(t)
     y = _year.(t)
-    if !ismv(F) && F != 365
+    if !ismv(F)
         F == 1  && (P[i, 1] .= y; P[i, 2] .= 1)
         F == 2  && (P[i, 1] .= _yh.(y, ceil.(m ./ 6)); P[i, 2] .= 2)
         F == 4  && (P[i, 1] .= _yq.(y, ceil.(m ./ 3)); P[i, 2] .= 4)
         F == 12 && (P[i, 1] .= _ym.(y, m); P[i, 2] .= 12)
         return P
     end
-    (F == 365 || mask != "") && return P
+    mask != "" && return P
     d = _day.(t)
     nx = _day.(t .+ 1)
     first_ = all(==(1), d)

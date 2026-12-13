@@ -41,7 +41,7 @@ If the header or the time column is not the intended one, `preformat` (e.g. `g -
 | *no time periods found in the header or in a column* (459) | The periods are not recognized; use `tformat`, or `preformat` to bring them to a known form (see [Periods](@ref periods)). |
 | *no time periods found in the time column* (459) | No cell of the time column of a long table (given by `timevar`) holds a period, e.g. text or compact dates such as `20240228`; use `tformat` (`"YMD"`) or another `timevar`. |
 | *no … periods in the header* / *no … periods in the time column* (459) | No period of the frequency of `tfrequency`. |
-| *weekly periods cannot be converted to yearly periods* (likewise daily; half-yearly, quarterly, monthly) (459) | A long table of weeks or days with `tfrequency = "Y"`, `"H"`, `"Q"` or `"M"`: weeks and days are not aggregated. Aggregate them with `postformat` (e.g. `groupby` and `combine`). |
+| *weekly periods cannot be converted to yearly periods* (459) | Weeks cannot be converted to years, half years, quarters or months. Days can, but cannot be converted to weeks. |
 | *more than … columns for …; use preformat() to drop totals* (198) | A year repeated more often than the periods of `tfrequency` in a year, e.g. quarters and an annual total under the same year. |
 | *no data rows below the header* (2000) | No numbers (or missing codes) under the periods, e.g. a file with a header only. |
 | *no rows match regex()* (2000) | `regex` matches no identifier. |
@@ -52,7 +52,7 @@ If the header or the time column is not the intended one, `preformat` (e.g. `g -
 | *series() requires a wide table* (198) | `series` with a long table or `timevar`. |
 | *type must be excel, delimited or dta* (198) | An invalid `type`. |
 | *tfrequency() must be Y, H, Q, M, W or D* (198) | An invalid `tfrequency`. |
-| *invalid cellrange(): …* (198) | A `cellrange` that is not of the form `"B3:D5"`, `"B3"` or `"B3:"`. |
+| *invalid cellrange(): …* (198) | Use `"B3:D5"`, `"B3"` or `":D5"` within the used bounds, with the start before or equal to the end. |
 | *aggregate() must be mean, sum, first, last, min or max* (198) | An invalid `aggregate`. |
 | *option aggregate() may not be combined with tostring* (198), *options float, ignore(), percent and dpcomma may not be combined with tostring* (198) | Incompatible options. |
 | *preformat() must return a DataFrame*, *postformat() must return a DataFrame* (198) | The function given returned another type. |
@@ -66,5 +66,5 @@ If the header or the time column is not the intended one, `preformat` (e.g. `g -
 - **`generate = "value"`** is the default and adds no prefix to the series of `series`; another name is a prefix, as in Stata.
 - **One table per call**, as in Stata: several tables stacked in one sheet are read as one, with the header of the first; `cellrange` or `preformat` selects one of them. A header such as `2000/01` is a month unless the whole header is made of fiscal years, and a number between 1600 and 2299 in the header is a year.
 - **Times of day** are not periods; dates with a time keep the date.
-- **Weeks and days** are not aggregated to years, half years, quarters or months by `tfrequency` (an error, 459), as in Stata; `postformat` can aggregate them.
+- **Weeks.** A week can span two months or years. Converting weeks to months, quarters, half years or years gives error 459. Daily observations can be converted to these frequencies, but not to weeks.
 - **Memory.** The whole file is read into memory as a grid of strings; files of hundreds of megabytes need several times their size in memory.
