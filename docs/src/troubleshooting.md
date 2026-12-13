@@ -33,13 +33,17 @@ If the header or the time column is not the intended one, `preformat` (e.g. `g -
 | *file … not found* (601) | The path does not exist. |
 | *worksheet … not found* (601) | `sheet` names no sheet of the workbook (by name, also case-insensitive, or by position). |
 | *… is an HTML or XML file, not a table* (610) | The download returned a web page or an XML message (e.g. SDMX-ML) instead of a table. Download the CSV or Excel version. |
-| *… is not an Excel workbook*, *…: no Workbook stream (not an Excel 97-2003 workbook)*, *…: not a BIFF8 workbook*, *…: damaged worksheet* (610) | A binary .xls that is not a readable Excel 97–2003 workbook. Save it again as .xlsx. |
+| *file … could not be read as an Excel workbook* (603) | A damaged .xlsx or .xlsm file (e.g. a truncated download that is not a valid zip file) or a damaged .xls file. Download or save it again. |
+| *… is not an Excel workbook*, *…: no Workbook stream (not an Excel 97-2003 workbook)*, *…: not a BIFF8 workbook*, *…: damaged worksheet* (603) | A binary .xls that is not a readable Excel 97–2003 workbook. Save it again as .xlsx. |
 | *…: Excel 5.0/95 and older workbooks are not supported* (610) | A BIFF5 or older workbook. Save it again as .xlsx. |
+| *file … not Stata format* (610) | A .dta file that ReadStatTables.jl cannot read. |
 | *no data found* (2000) | An empty file or sheet. |
 | *no time periods found in the header or in a column* (459) | The periods are not recognized; use `tformat`, or `preformat` to bring them to a known form (see [Periods](@ref periods)). |
+| *no time periods found in the time column* (459) | No cell of the time column of a long table (given by `timevar`) holds a period, e.g. text or compact dates such as `20240228`; use `tformat` (`"YMD"`) or another `timevar`. |
 | *no … periods in the header* / *no … periods in the time column* (459) | No period of the frequency of `tfrequency`. |
+| *weekly periods cannot be converted to yearly periods* (likewise daily; half-yearly, quarterly, monthly) (459) | A long table of weeks or days with `tfrequency = "Y"`, `"H"`, `"Q"` or `"M"`: weeks and days are not aggregated. Aggregate them with `postformat` (e.g. `groupby` and `combine`). |
 | *more than … columns for …; use preformat() to drop totals* (198) | A year repeated more often than the periods of `tfrequency` in a year, e.g. quarters and an annual total under the same year. |
-| *no data rows below the header* (2000) | No numbers (or missing codes) under the periods. |
+| *no data rows below the header* (2000) | No numbers (or missing codes) under the periods, e.g. a file with a header only. |
 | *no rows match regex()* (2000) | `regex` matches no identifier. |
 | *no columns besides the time column* (2000) | A long table with the time column only. |
 | *no value columns next to the time column* (459) | A long table without numeric columns. |
@@ -62,4 +66,5 @@ If the header or the time column is not the intended one, `preformat` (e.g. `g -
 - **`generate = "value"`** is the default and adds no prefix to the series of `series`; another name is a prefix, as in Stata.
 - **One table per call**, as in Stata: several tables stacked in one sheet are read as one, with the header of the first; `cellrange` or `preformat` selects one of them. A header such as `2000/01` is a month unless the whole header is made of fiscal years, and a number between 1600 and 2299 in the header is a year.
 - **Times of day** are not periods; dates with a time keep the date.
+- **Weeks and days** are not aggregated to years, half years, quarters or months by `tfrequency` (an error, 459), as in Stata; `postformat` can aggregate them.
 - **Memory.** The whole file is read into memory as a grid of strings; files of hundreds of megabytes need several times their size in memory.

@@ -1,7 +1,7 @@
 name = "PanelImport"
 uuid = "fbe6f587-ac91-46e8-8a80-61d2bdb2054d"
 authors = ["Ilya Bolotov <29724411+econcz@users.noreply.github.com>"]
-version = "2.0.0"
+version = "2.0.2"
 
 [deps]
 DataFrames = "a93c6f00-e57d-5684-b7b6-d8193f3e46c0"

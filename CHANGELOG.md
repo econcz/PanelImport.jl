@@ -2,6 +2,27 @@
 
 All notable changes to this project are documented in this file. The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.0.2] – 2026-12-13
+
+Ports the corrections of Stata's `xtimportu` 2.0.2, made after an independent test of the five language versions (Stata, R, Python, Julia, MATLAB/Octave); rpanelimport, pypanelimport and mpanelimport move to 2.0.2 as well. The preparation of version 2.0.2 was assisted by Claude (Anthropic), an AI assistant.
+
+### Fixed
+
+- A time column without any period (e.g. text, or compact dates such as `20240228` without `tformat = "YMD"`) throws *no time periods found in the time column* (459), checked before any frequency selection; before, an internal `InexactError: Int64(Inf)` was thrown.
+- The header of a long table is found before the rows are selected by frequency: the row just above the first row with a period of any frequency or, with `timevar`, the last row above it whose cleaned name is the `timevar` name. A first row of another frequency (e.g. `X,2019,1` above months with `tfrequency = "M"`) no longer takes the place of the header; the ONS file of the certification set (`d7g7.csv`) now has its header in row 8.
+- Weeks and days cannot be converted to years, half years, quarters or months: with `tfrequency = "Y"`, `"H"`, `"Q"` or `"M"` and only weekly or daily rows, a clear error *weekly periods cannot be converted to yearly periods* (459) instead of *no yearly periods in the time column*. Aggregation of weeks remains unsupported (documented).
+- Line breaks within quoted cells of text files are kept as in the file: CR LF stays CR LF and a lone LF stays LF, whatever the line ends of the records (before, CR LF became CR).
+- Errors carry Stata's return codes, and every message ends with them, as in *worksheet Not present not found (r(601))* (`PanelImportError` adds the suffix when a `code` is given; it is displayed as `PanelImportError: <message>`). A damaged workbook (.xlsx or .xls that cannot be read) gives 603 instead of a raw `ArgumentError` or `BoundsError`, the structural errors of the .xls reader 603 instead of 610, a missing worksheet 601, and an unreadable Stata dataset 610.
+
+### Added
+
+- Regression tests for these fixes (`test/data/in/fix202`, from the independent test), a wide table with a single selected period, a header-only file, and the return codes of the error cases of the certification set; the Stata results of the ONS cases regenerated with `xtimportu` 2.0.2; `.gitattributes` keeps the test data byte for byte on every platform (no line-end conversion). The test suite has 220 tests; the comparison runner agrees with Stata in 97 of 97, 867 of 867 and 251 of 251 cases of the three batteries.
+
+### Changed
+
+- README: the links to the manual point to its sources in `docs/src` (the Documenter.jl manual is not deployed to GitHub Pages), with instructions to build it locally; the docs and coverage badges are removed.
+- Documentation of the header of long tables, the conversion of frequencies, quoted line breaks and the return codes (README, manual, docstrings).
+
 ## [2.0.0] – 2026-12-12
 
 The first release: the Julia port of Stata's `xtimportu` 2.0.0, with the same arguments as the R package rpanelimport, the Python package pypanelimport and the MATLAB/Octave package mpanelimport 2.0.0. The preparation of version 2.0.0 — code, tests and documentation — was assisted by Claude (Anthropic), an AI assistant.

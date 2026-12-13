@@ -4,7 +4,13 @@
 # are written in full; value labels are not applied.
 
 function _read_dta(f::AbstractString)
-    t = ReadStatTables.readstat(f; apply_value_labels = false)
+    # a file that ReadStat cannot read: Stata's "file not Stata format", r(610)
+    t = try
+        ReadStatTables.readstat(f; apply_value_labels = false)
+    catch e
+        e isa InterruptException && rethrow()
+        throw(PanelImportError("file $f not Stata format"; code = 610))
+    end
     d = DataFrame(t)
     vn = String.(names(d))
     G = fill("", nrow(d), ncol(d))

@@ -177,8 +177,9 @@ end
 Reads delimited text as a matrix of strings as Stata's `import delimited
 ..., varnames(nonames) stringcols(_all) bindquote(strict)` does: quotes bind
 the delimiters and line breaks between them (a field that starts with a
-quote loses it and the closing quote, `""` is a quote), empty lines are
-skipped, lines end with LF, CR or CR LF, and the number of columns is the
+quote loses it and the closing quote, `""` is a quote; a line break within
+quotes is kept as in the file, CR LF or LF), empty lines are skipped,
+lines end with LF, CR or CR LF, and the number of columns is the
 largest number of fields of a line. The variables are named `v1`, `v2`, ...
 """
 function _read_delimited(f::AbstractString, enc::AbstractString, delims)
@@ -209,7 +210,9 @@ function _read_delimited(f::AbstractString, enc::AbstractString, delims)
         elseif c == UInt8('\n') || c == UInt8('\r')
             crlf = c == UInt8('\r') && i < n && b[i + 1] == UInt8('\n')
             if inq
+                # a line break within quotes is kept as in the file
                 write(field, c)
+                crlf && write(field, UInt8('\n'))
             else
                 if started
                     endfield!()

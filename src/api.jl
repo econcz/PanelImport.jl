@@ -51,7 +51,7 @@ end
 Import time series and panel data from a non-trivial spreadsheet or text
 file (Excel, delimited text, IMF World Economic Outlook exports, Stata
 datasets) as units, a time variable and values: the Julia port of Stata's
-`xtimportu` 2.0.0.
+`xtimportu` 2.0.2.
 
 The file is read as a grid of strings; the header with the time periods
 ("wide" tables, also two rows of years over quarters or months) or the time
@@ -118,7 +118,8 @@ header text or the `labels` of a series); the table metadata
 
 Notes of Stata (e.g. *commas were read as decimal separators*) and the
 summary line are logged with `@info` unless `quiet`; errors throw a
-[`PanelImportError`](@ref) with Stata's message and return code.
+[`PanelImportError`](@ref) with Stata's message and return code (the message
+ends with it, e.g. *worksheet Data not found (r(601))*).
 
 # Examples
 Example 2 of Stata's `xtimportu`, a semicolon-delimited file with a title,

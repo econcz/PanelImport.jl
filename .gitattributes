@@ -1,0 +1,2 @@
+# test data are compared byte for byte (line ends inside quoted cells)
+test/data/** -text

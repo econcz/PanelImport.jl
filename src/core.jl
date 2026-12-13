@@ -393,14 +393,29 @@ function _long(G, vn, cc, rr, hdr, tcol, F, o)
     nonnum = 0
     o.series != "" && _err("series() requires a wide table", 198)
     P = _perv(G[:, tcol], mask, F)
+    # the header is the row above the first period of any frequency, or the
+    # row of the name of timevar() above it (before the frequency selection)
+    d1 = findfirst(<(MV), view(P, :, 2))
+    d1 === nothing && _err("no time periods found in the time column", 459)
+    h = d1 > 1 ? d1 - 1 : 0
+    if o.timevar != ""
+        for r in 1:(d1 - 1)
+            _name(G[r, tcol], "") == _name(o.timevar, "-") && (h = r)
+        end
+    end
     F < MV && F <= 12 && !any(==(F), view(P, :, 2)) && (P = _down(P, F))
     ismv(F) && (F = _mode(P[:, 2]))
-    Dr = findall(==(F), view(P, :, 2))
-    isempty(Dr) && _err("no $(_fadj(F)) periods in the time column", 459)
+    Dr = F < MV ? findall(==(F), view(P, :, 2)) : Int[]
+    if isempty(Dr)
+        pf = filter(<(MV), P[:, 2])
+        if F < MV && F <= 12 && any(>(12), pf)
+            _err("$(_fadj(maximum(pf))) periods cannot be converted to $(_fadj(F)) periods", 459)
+        end
+        _err("no $(_fadj(F)) periods in the time column", 459)
+    end
     nper = count(<(MV), view(P, :, 2))
     length(Dr) < nper &&
         push!(o.notes, "$(nper - length(Dr)) row(s) of other frequencies left out")
-    h = Dr[1] > 1 ? Dr[1] - 1 : 0
     ic = [c for c in 1:C if c != tcol && any(!=(""), G[Dr, c])]
     isempty(ic) && _err("no columns besides the time column", 2000)
     hd = [h > 0 ? G[h, c] : "" for c in ic]

@@ -93,11 +93,25 @@ end
 The names of the worksheets of a workbook.
 """
 function _excel_sheets(f::AbstractString)
-    if _bytes(f, 4) == UInt8[208, 207, 17, 224]
-        return [s.name for s in _biff_book(f).sheets]
+    _xlguard(f) do
+        if _bytes(f, 4) == UInt8[208, 207, 17, 224]
+            return [s.name for s in _biff_book(f).sheets]
+        end
+        xf = _xlsx_open(f)
+        return XLSX.sheetnames(xf)
     end
-    xf = _xlsx_open(f)
-    return XLSX.sheetnames(xf)
+end
+
+# the errors of the readers (zip, XML, bounds) of a workbook that cannot be
+# read: Stata's r(603)
+function _xlguard(g, f::AbstractString)
+    try
+        return g()
+    catch e
+        e isa PanelImportError && rethrow()
+        e isa InterruptException && rethrow()
+        throw(PanelImportError("file $f could not be read as an Excel workbook"; code = 603))
+    end
 end
 
 function _xlsx_open(f::AbstractString)
@@ -122,6 +136,11 @@ A sheet of a workbook (the first one if `sheet` is `nothing`; a name or a
 position) as a matrix of strings and the column letters.
 """
 function _read_excel(f::AbstractString, sheet, cellrange)
+    cellrange === nothing || _parse_cellrange(String(cellrange))
+    _xlguard(() -> _read_excel0(f, sheet, cellrange), f)
+end
+
+function _read_excel0(f::AbstractString, sheet, cellrange)
     if _bytes(f, 4) == UInt8[208, 207, 17, 224]
         return _read_xls(f, sheet, cellrange)
     end
@@ -236,7 +255,7 @@ _f64(b, i) = reinterpret(Float64, b[i:i + 7])[1]
 # the stream named `want` (or the first of them) of an OLE2 compound file
 function _ole_stream(f::AbstractString, want)
     b = read(f)
-    length(b) < 512 && throw(PanelImportError("$f is not an Excel workbook"; code = 610))
+    length(b) < 512 && throw(PanelImportError("$f is not an Excel workbook"; code = 603))
     ss = 1 << _u16(b, 0x1e + 1)
     mss = 1 << _u16(b, 0x20 + 1)
     nfat = Int(_u32(b, 0x2c + 1))
@@ -324,7 +343,7 @@ function _ole_stream(f::AbstractString, want)
         return out[1:min(e.size, length(out))]
     end
     throw(PanelImportError("$f: no Workbook stream (not an Excel 97-2003 workbook)";
-                           code = 610))
+                           code = 603))
 end
 
 # the records of a BIFF stream from position p: (type, data, next position)
@@ -419,7 +438,7 @@ function _biff_book(f::AbstractString)
     p = 1
     r = _biff_record(b, p)
     (r === nothing || r[1] != 0x0809) &&
-        throw(PanelImportError("$f: not a BIFF8 workbook"; code = 610))
+        throw(PanelImportError("$f: not a BIFF8 workbook"; code = 603))
     if length(r[2]) >= 2 && _u16(r[2], 1) != 0x0600
         throw(PanelImportError("$f: Excel 5.0/95 and older workbooks are not supported";
                                code = 610))
@@ -491,7 +510,7 @@ function _read_xls(f::AbstractString, sheet, cellrange)
     p = bk.sheets[k].pos + 1
     r = _biff_record(b, p)
     (r === nothing || r[1] != 0x0809) &&
-        throw(PanelImportError("$f: damaged worksheet"; code = 610))
+        throw(PanelImportError("$f: damaged worksheet"; code = 603))
     p = r[3]
     cells = Dict{Tuple{Int, Int}, String}()
     r1 = c1 = typemax(Int)

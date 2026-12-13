@@ -1,5 +1,5 @@
-# Regression and acceptance tests for PanelImport.jl 2.0.0 (the Julia port of
-# Stata's xtimportu 2.0.0): the cases of the certification set of xtimportu
+# Regression and acceptance tests for PanelImport.jl 2.0.2 (the Julia port of
+# Stata's xtimportu 2.0.2): the cases of the certification set of xtimportu
 # with Stata's results, the examples of its help file and of the README and
 # the manual, the period formats of its Methods, the readers and the options
 using PanelImport
@@ -8,7 +8,7 @@ using Dates
 using Printf
 using Test
 
-# reference results of Stata 19 with xtimportu 2.0.0: 75 cases of its
+# reference results of Stata 19 with xtimportu 2.0.2: 75 cases of its
 # certification set whose inputs are small enough to ship (the full set of
 # 97 cases, with larger files and old binary .xls workbooks, is run by the
 # comparison runner of the ports)
@@ -72,6 +72,8 @@ function check(c)
             return "Stata fails (rc $(rm["rc"])), the port does not"
         catch e
             e isa PanelImportError || rethrow()
+            string(e.code) == rm["rc"] || return "Stata fails with r($(rm["rc"])), the port with $(e.code)"
+            endswith(e.message, " (r($(rm["rc"])))") || return "no (r($(rm["rc"]))) in the message"
             return nothing
         end
     end
@@ -97,11 +99,11 @@ end
 
 @testset "PanelImport.jl" begin
 
-@testset "the package version is 2.0.0" begin
-    @test pkgversion(PanelImport) == v"2.0.0"
+@testset "the package version is 2.0.2" begin
+    @test pkgversion(PanelImport) == v"2.0.2"
 end
 
-@testset "cases of xtimportu 2.0.0 as Stata" begin
+@testset "cases of xtimportu 2.0.2 as Stata" begin
     for c in CASES
         r = check(c)
         r === nothing || @info "$(c.id): $r"
@@ -248,10 +250,10 @@ end
         write(g, "Country;2020Q1;2020Q2\nAustria;-2,4;-11,8\n")
         e = try panelimport(g; aggregate = "median") catch x; x end
         @test as_dict(e) == Dict{String, Any}(
-            "error" => "aggregate() must be mean, sum, first, last, min or max",
+            "error" => "aggregate() must be mean, sum, first, last, min or max (r(198))",
             "code" => 198)
         @test sprint(showerror, e) == "PanelImportError: aggregate() must be " *
-                                      "mean, sum, first, last, min or max [Code: 198]"
+                                      "mean, sum, first, last, min or max (r(198))"
     end
 end
 
@@ -292,8 +294,97 @@ end
         @test_throws PanelImportError panelimport(f; tfrequency = "X")
         @test_throws PanelImportError panelimport(f; series = "id", timevar = "id")
         @test as_dict(PanelImportError("x"; code = 2000)) ==
-              Dict{String, Any}("error" => "x", "code" => 2000)
+              Dict{String, Any}("error" => "x (r(2000))", "code" => 2000)
+        @test PanelImportError("x (r(2000))"; code = 2000).message == "x (r(2000))"
+        @test PanelImportError("x").message == "x"
     end
+end
+
+# the fixes of version 2.0.2 (xtimportu 2.0.2), with files of the
+# independent test in test/data/in/fix202
+@testset "fixes of version 2.0.2" begin
+    X = joinpath(DATA, "in", "fix202")
+    err(f; kw...) = try
+        panelimport(joinpath(X, f); quiet = true, kw...)
+        nothing
+    catch e
+        e isa PanelImportError || rethrow()
+        e
+    end
+    # 1. a time column without periods: r(459) before any frequency selection
+    e = err("repro_no_dates.csv"; timevar = "obs")
+    @test e.code == 459
+    @test e.message == "no time periods found in the time column (r(459))"
+    e = err("mask_ymd.csv"; timevar = "obs")          # 20240228 without tformat()
+    @test e.code == 459
+    @test e.message == "no time periods found in the time column (r(459))"
+    d = panelimport(joinpath(X, "mask_ymd.csv"); timevar = "obs", tformat = "YMD", quiet = true)
+    @test d.date == [Date(2024, 2, 28), Date(2024, 2, 29), Date(2024, 3, 2)]
+    @test metadata(d, "panelimport")["header"] == 1
+    # 2. the header of a long table is found before the frequency selection
+    d = panelimport(joinpath(X, "repro_mid.csv"); timevar = "obs", panel = "id",
+                    tfrequency = "M", quiet = true)
+    @test metadata(d, "panelimport")["header"] == 1
+    @test d.unit == ["X", "X"]
+    @test d.month == [Date(2020, 1, 1), Date(2020, 2, 1)]
+    @test d.price == [2.0, 3.0]
+    @test colmetadata(d, "unit", "label") == "id"
+    d = panelimport(joinpath(X, "mixed_long.csv"); quiet = true)
+    info = metadata(d, "panelimport")
+    @test (info["header"], info["freq"], info["panelvar"], info["keep"],
+           info["duplicates"]) == (1, "monthly", "unit", "type", 2)
+    @test d.unit == ["CZE", "CZE", "SVK", "SVK"]
+    @test d.sales == [4.0, 6.0, 2.0, 3.0]
+    d = panelimport(joinpath(X, "mixed_long.csv"); panel = ["iso", "type"],
+                    timevar = "when", tstring = true, noempty = true, quiet = true)
+    @test metadata(d, "panelimport")["header"] == 1
+    @test names(d)[1:2] == ["iso", "type"]
+    d = panelimport(joinpath(X, "bad_date.csv"); timevar = "d", tformat = "YMD", quiet = true)
+    @test metadata(d, "panelimport")["header"] == 1
+    @test d.date == [Date(2023, 2, 28), Date(2024, 2, 29)]
+    @test d.flow == [2.0, 4.0]
+    @test err("bad_date.csv").code == 459
+    # 3. weeks and days cannot become years, half years, quarters or months
+    e = err("repro_week2y.csv"; timevar = "obs", tfrequency = "Y", aggregate = "sum")
+    @test e.code == 459
+    @test e.message == "weekly periods cannot be converted to yearly periods (r(459))"
+    e = err("repro_week2y.csv"; tfrequency = "Q")
+    @test e.message == "weekly periods cannot be converted to quarterly periods (r(459))"
+    e = err("repro_week2y.csv"; tfrequency = "M")
+    @test e.message == "weekly periods cannot be converted to monthly periods (r(459))"
+    e = err("repro_week2y.csv"; tfrequency = "D")
+    @test e.message == "no daily periods in the time column (r(459))"
+    # 4. a wide table with a single selected period
+    d = panelimport(joinpath(X, "repro_year2.csv"); tfrequency = "Y", quiet = true)
+    @test d.unit == ["E", "W"]
+    @test d.year == [2021, 2021]
+    @test d.value == [3.0, 9.0]
+    # 5. line breaks within quoted cells are kept as in the file
+    d = panelimport(joinpath(X, "repro_crlfonly.csv"); panel = "id", keep = "nm", quiet = true)
+    @test d.nm == ["a\r\nb", "a\r\nb", "c\r\nd", "c\r\nd"]
+    @test d.value == [1.0, 2.0, 3.0, 4.0]
+    d = panelimport(joinpath(X, "repro_lfonly.csv"); panel = "id", keep = "nm", quiet = true)
+    @test d.nm == ["a\nb", "a\nb", "c\nd", "c\nd"]
+    # 6. a header-only file
+    e = err("header.csv")
+    @test e.code == 2000
+    @test e.message == "no data rows below the header (r(2000))"
+    # 7. errors carry Stata's codes; reader exceptions are mapped
+    for f in ("corrupt.xlsx", "broken.xls")
+        e = err(f)
+        @test e isa PanelImportError
+        @test e.code == 603
+        @test endswith(e.message, " (r(603))")
+    end
+    e = err(joinpath("..", "syn2", "dates.xlsx"); sheet = "Not present")
+    @test e.code == 601
+    @test e.message == "worksheet Not present not found (r(601))"
+    e = err("missing.csv")
+    @test e.code == 601
+    @test endswith(e.message, "not found (r(601))")
+    e = err("repro_mid.csv"; panel = "abcde")
+    @test e.code == 111
+    @test endswith(e.message, " (r(111))")
 end
 
 end

@@ -4,13 +4,13 @@
 
 Statistical offices and international organizations publish tables for people, not for programs: a title above the table, the years across the top, the countries down the side, a footnote below, `n/a` or `..` for missing values, perhaps a second header row with the quarters of every year, or the series of several indicators stacked in one sheet. PanelImport.jl reads such a file as a grid of strings, as a person would look at it, finds the row with the time periods (or the column of dates of a long table), the identifiers to its left, the rows of data below it and the numbers in them, and returns a tidy panel in long format, ready for `groupby`, a regression or a join with other panels.
 
-The steps below are those of the Mata code of `xtimportu` 2.0.0, ported function by function; the names of its Mata functions (`_xu_main()`, `_xu_per()`, ...) are given in the comments of the source.
+The steps below are those of the Mata code of `xtimportu` 2.0.2, ported function by function; the names of its Mata functions (`_xu_main()`, `_xu_per()`, ...) are given in the comments of the source.
 
 ## [Reading](@id reading)
 
 The file is read as a grid of strings, as Stata's `import excel ..., allstring` or `import delimited ..., varnames(nonames) stringcols(_all) bindquote(strict)` gives it:
 
-- **Delimited text.** The encoding (UTF-8, UTF-16 with or without a byte-order mark, Latin-1) and the delimiter (tab, semicolon, pipe or comma: the one whose most common count per line is shared by the most lines) are detected unless `encoding` or `delimiter` is given. Quoted cells may contain delimiters and line breaks; empty lines are skipped.
+- **Delimited text.** The encoding (UTF-8, UTF-16 with or without a byte-order mark, Latin-1) and the delimiter (tab, semicolon, pipe or comma: the one whose most common count per line is shared by the most lines) are detected unless `encoding` or `delimiter` is given. Quoted cells may contain delimiters and line breaks; a line break within a quoted cell is kept as in the file (CR LF stays CR LF, a lone LF stays LF, whatever the line ends of the records); empty lines are skipped.
 - **Excel.** A workbook (.xlsx, .xlsm, or .xls of Excel 97–2003) is read from the first column and row of its used range (or `cellrange`); numbers are written with 16 significant digits, dates in Excel's built-in short format as `3/31/2020` and other dates as Stata's `31mar2020`. A file with an Excel extension that is not a workbook, such as the tab-delimited UTF-16 exports of the IMF World Economic Outlook, is read as delimited text (with a note); an HTML or XML file (an error page saved under the name of a data file) is rejected. Without `sheet`, a workbook whose first sheet has no periods (e.g. a README or contents sheet) is read from the next sheet that has them (with a note).
 - **Stata datasets.** The variable names form the header row; numbers with a `%t` format are written in it (`2020`, `2020q1`, `01jan2020`), other numbers in full, and value labels are not applied.
 
@@ -41,7 +41,7 @@ With `series`, the values of a column (e.g. the subject codes of the WEO) name t
 
 ## [Long Tables](@id long-tables)
 
-The rows with a period of the chosen frequency are the data (rows of other frequencies are left out, with a note). Columns that are mostly numbers become value variables; the other columns are identifiers, all of which are kept. With `tfrequency`, periods of a higher frequency (e.g. months for `"Y"`) become periods of that frequency, and `aggregate` combines them. Columns of whole numbers that are constant within each unit next to columns that vary, such as the decimals and the unit multiplier of SDMX files, are kept as identifiers.
+A time column in which no cell holds a period of any frequency (e.g. text, or compact dates such as `20240228` without `tformat = "YMD"`) throws *no time periods found in the time column* (459). The header is the row just above the first row with a period of any frequency or, with `timevar`, the last row above that first period whose cleaned name is the name given in `timevar`; it is found before the rows are selected by frequency, so that a first row of another frequency (e.g. a year above months with `tfrequency = "M"`) does not take the place of the header. The rows with a period of the chosen frequency are then the data (rows of other frequencies are left out, with a note). Columns that are mostly numbers become value variables; the other columns are identifiers, all of which are kept. With `tfrequency = "Y"`, `"H"`, `"Q"` or `"M"` and no row of that frequency, half years, quarters and months become periods of that frequency, and `aggregate` combines them; weeks and days are not aggregated (*weekly periods cannot be converted to yearly periods*, 459). Columns of whole numbers that are constant within each unit next to columns that vary, such as the decimals and the unit multiplier of SDMX files, are kept as identifiers.
 
 ## [Units](@id units)
 

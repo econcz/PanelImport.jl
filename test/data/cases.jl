@@ -1,4 +1,4 @@
-# The cases of xtimportu 2.0.0 (Stata 19) whose inputs are shipped in
+# The cases of xtimportu 2.0.2 (Stata 19) whose inputs are shipped in
 # test/data/in; the results of Stata are in test/data/stata (generated
 # from cases.json of the reference oracle).
 const CASES = [

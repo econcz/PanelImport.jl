@@ -1,6 +1,6 @@
 # [Examples](@id examples)
 
-Examples 1–6 are those of the help file of Stata's `xtimportu`; Examples 7–9 read files of its certification set. The output shown was produced by running them with PanelImport.jl 2.0.0 (Julia 1.13.4, macOS arm64). The files of Examples 1, 3 and 4 were created by Stata as in the help file and are shipped in `test/data/examples`, those of Examples 7–9 are shipped in `test/data/in`; Examples 2, 5 and 6 write their files into the working directory. Stata's results are the same (the same units, periods and values; Stata shows quarters as `2020q1` where Julia has the `Date` of the first day). Each example starts from
+Examples 1–6 are those of the help file of Stata's `xtimportu`; Examples 7–9 read files of its certification set. The output shown was produced by running them with PanelImport.jl 2.0.2 (Julia 1.13.4, macOS arm64). The files of Examples 1, 3 and 4 were created by Stata as in the help file and are shipped in `test/data/examples`, those of Examples 7–9 are shipped in `test/data/in`; Examples 2, 5 and 6 write their files into the working directory. Stata's results are the same (the same units, periods and values; Stata shows quarters as `2020q1` where Julia has the `Date` of the first day). Each example starts from
 
 ```julia
 using PanelImport, DataFrames
@@ -346,5 +346,5 @@ Output:
 ```text
 Dict{String, Any} with 2 entries:
   "code" => 198
-  "error" => "aggregate() must be mean, sum, first, last, min or max"
+  "error" => "aggregate() must be mean, sum, first, last, min or max (r(198))"
 ```
