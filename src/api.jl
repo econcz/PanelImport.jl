@@ -134,11 +134,30 @@ decimal commas, a missing-value code and a note below the data:
 
 ```julia
 using PanelImport, DataFrames
-write("gdp.csv", "Table 1. Real GDP growth, percent\\n\\n",
+f = tempname() * ".csv"
+write(f, "Table 1. Real GDP growth, percent\\n\\n",
       "Country;2020Q1;2020Q2;2020Q3\\nAustria;-2,4;-11,8;11,3\\n",
       "Czechia;-3,1;-8,9;n/a\\n\\nNote: preliminary\\n")
-d = panelimport("gdp.csv"; dpcomma = true)
+d = panelimport(f; dpcomma = true)
 metadata(d, "panelimport")["freq"]           # "quarterly"
+@assert nrow(d) == 6 && count(ismissing, d.value) == 1
+@assert nrow(panelimport(f; noempty = true)) == 5
+rm(f)
+```
+
+Use the reported annual total for store X and add the daily rows for Y.
+Only the latter contributes to the count of duplicate observations.
+
+```julia
+using PanelImport, DataFrames
+mktempdir() do dir
+    f = joinpath(dir, "sales.csv")
+    write(f, "id,obs,sales\\nX,2024-02-28,2\\nX,2024-02-29,3\\nX,2024,5\\n",
+          "Y,2024-02-28,4\\nY,2024-02-29,7\\n")
+    d = panelimport(f; timevar = "obs", tfrequency = "Y", aggregate = "sum")
+    @assert d.sales == [5, 11]
+    @assert metadata(d, "panelimport")["duplicates"] == 1
+end
 ```
 """
 function panelimport(file::AbstractString; type = nothing, panel = nothing,

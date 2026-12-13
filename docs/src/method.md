@@ -14,7 +14,7 @@ The file is read as a grid of strings, as Stata's `import excel ..., allstring` 
 - **Excel.** A workbook (.xlsx, .xlsm, or .xls of Excel 97–2003) is read from the first column and row of its used range (or `cellrange`); numbers are written with 16 significant digits, dates in Excel's built-in short format as `3/31/2020` and other dates as Stata's `31mar2020`. A file with an Excel extension that is not a workbook, such as the tab-delimited UTF-16 exports of the IMF World Economic Outlook, is read as delimited text (with a note); an HTML or XML file (an error page saved under the name of a data file) is rejected. Without `sheet`, a workbook whose first sheet has no periods (e.g. a README or contents sheet) is read from the next sheet that has them (with a note).
 - **Stata datasets.** The variable names form the header row; numbers with a `%t` format are written in it (`2020`, `2020q1`, `01jan2020`), other numbers in full, and value labels are not applied.
 
-Empty rows and columns are dropped (the row numbers of the file are kept for the header row that is reported). `preformat` receives this grid, as a `DataFrame` of strings, before it is parsed.
+Empty rows and columns are dropped. The reported header row counts from the start of the selected Excel range. In delimited text, empty lines do not count. `preformat` receives this grid, as a `DataFrame` of strings, before it is parsed.
 
 ## [Periods](@id periods)
 

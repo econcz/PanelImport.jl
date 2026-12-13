@@ -1,6 +1,11 @@
 # [Examples](@id examples)
 
-Examples 1–6 are those of the help file of Stata's `xtimportu`; Examples 7–9 read files of its certification set. The output shown was produced by running them with PanelImport.jl 2.0.2 (Julia 1.13.4, macOS arm64). The files of Examples 1, 3 and 4 were created by Stata as in the help file and are shipped in `test/data/examples`, those of Examples 7–9 are shipped in `test/data/in`; Examples 2, 5 and 6 write their files into the working directory. Stata's results are the same (the same units, periods and values; Stata shows quarters as `2020q1` where Julia has the `Date` of the first day). Each example starts from
+Examples 1–6 reproduce the Stata help examples. Examples 7–9 use files
+from the Stata certification tests. All the inputs ship with the package.
+Run this setup once, then choose any numbered example. No download or
+change of working directory is needed. The output is from Julia 1.13.4.
+For quarterly data, Julia uses the first day of the quarter where Stata
+displays a label such as `2020q1`.
 
 ```julia
 using PanelImport, DataFrames
@@ -50,10 +55,7 @@ Stata: `xtimportu excel grunfeld.xlsx, clear generate(invest) float`.
 ## [2. A Semicolon-Delimited File with a Title, Decimal Commas and Notes](@id 2-a-semicolon-delimited-file-with-a-title-decimal-commas-and-notes)
 
 ```julia
-write("gdp.csv", "Table 1. Real GDP growth, percent\n\n",
-      "Country;2020Q1;2020Q2;2020Q3\n", "Austria;-2,4;-11,8;11,3\n",
-      "Czechia;-3,1;-8,9;n/a\n\n", "Note: preliminary\n")
-panelimport("gdp.csv"; dpcomma = true)
+panelimport(joinpath(E, "gdp.csv"); dpcomma = true)
 ```
 
 Output:
@@ -75,7 +77,7 @@ Output:
 The header is in row 2 because empty lines of delimited text are skipped, as in Stata. The title and the note are left out, and `n/a` is a missing value. Without `dpcomma`, the decimal commas are detected (the file is delimited by semicolons and no number has a decimal point), and a note says so; `tstring = true` gives the quarters as strings (Stata's `tstring`):
 
 ```julia
-panelimport("gdp.csv"; tstring = true)
+panelimport(joinpath(E, "gdp.csv"); tstring = true)
 ```
 
 Output:
@@ -155,14 +157,7 @@ A single series has no unit variable; the dates are `Date`s, and every numeric c
 Tab-delimited text with an .xls extension, as the WEO exports:
 
 ```julia
-write("weo.xls",
-      "WEO Country Code\tISO\tWEO Subject Code\tCountry\tSubject Descriptor\tUnits\t2020\t2021\tEstimates Start After\n",
-      "935\tCZE\tNGDP_RPCH\tCzech Republic\tGross domestic product, constant prices\tPercent change\t-5.5\t3.5\t2021\n",
-      "935\tCZE\tLUR\tCzech Republic\tUnemployment rate\tPercent of total labor force\t2.6\t2.8\t2021\n",
-      "936\tSVK\tNGDP_RPCH\tSlovak Republic\tGross domestic product, constant prices\tPercent change\t-3.3\t4.9\t2021\n",
-      "936\tSVK\tLUR\tSlovak Republic\tUnemployment rate\tPercent of total labor force\t6.7\tn/a\t2021\n",
-      "\nInternational Monetary Fund, World Economic Outlook Database\n")
-panelimport("weo.xls")
+panelimport(joinpath(E, "weo.xls"))
 ```
 
 Output:
@@ -187,7 +182,7 @@ Output:
 The units are `weocountrycode`, `iso` and `weosubjectcode` (the shortest set of varying identifiers, from the left, that identifies the rows); `estimatesstartafter` is constant and kept. One variable per subject, labeled by the descriptor and the units, with the ISO code as the unit and the country name kept:
 
 ```julia
-w = panelimport("weo.xls"; panel = "iso", keep = "country",
+w = panelimport(joinpath(E, "weo.xls"); panel = "iso", keep = "country",
                 series = "weosubjectcode", labels = ["subjectdescriptor", "units"])
 colmetadata(w, "lur", "label")
 ```
@@ -212,7 +207,7 @@ Output:
 ## [6. Selecting and Renaming Units](@id 6-selecting-and-renaming-units)
 
 ```julia
-r = panelimport("weo.xls"; regex = "CZE|SVK", encode = "Czechia|Slovakia",
+r = panelimport(joinpath(E, "weo.xls"); regex = "CZE|SVK", encode = "Czechia|Slovakia",
                 panel = "iso", series = "weosubjectcode")
 m = metadata(r, "panelimport")
 (m["varlist"], m["encoding"], m["delimiter"])
@@ -334,7 +329,7 @@ Invalid options and files that hold no panel throw a [`PanelImportError`](@ref) 
 
 ```julia
 e = try
-    panelimport("gdp.csv"; aggregate = "median")
+    panelimport(joinpath(E, "gdp.csv"); aggregate = "median")
 catch err
     err
 end
@@ -348,3 +343,50 @@ Dict{String, Any} with 2 entries:
   "code" => 198
   "error" => "aggregate() must be mean, sum, first, last, min or max (r(198))"
 ```
+
+## [11. Reported Totals and Daily Observations](@id 11-reported-totals-and-daily-observations)
+
+Store X reports both daily sales and an annual total. Store Y reports
+only daily sales. Adding every row would double X's sales. Request years
+and specify how to combine observations for stores without a total.
+
+```julia
+d = panelimport(joinpath(E, "sales.csv"); timevar = "obs",
+                tfrequency = "Y", aggregate = "sum")
+@assert d.sales == [5, 11] && allunique(zip(d.unit, d.year))
+@assert metadata(d, "panelimport")["duplicates"] == 1
+collect(zip(d.unit, d.year, d.sales))
+```
+
+```text
+2-element Vector{Tuple{String, Int64, Union{Missing, Float64}}}:
+ ("X", 2024, 5.0)
+ ("Y", 2024, 11.0)
+```
+
+X's reported total takes precedence. Y's two daily rows become one
+annual observation, so `duplicates` counts one extra row. The importer
+makes the choice separately for each unit and period. For a stock rather
+than a flow, check the order of the rows and consider taking the last value.
+
+## [12. Checking an Excel Range](@id 12-checking-an-excel-range)
+
+Take the first two firms and the first two years from the Grunfeld
+workbook. Include the header and the firm identifier in the selection.
+
+```julia
+d = panelimport(joinpath(E, "grunfeld.xlsx"); cellrange = "A1:C3", generate = "invest")
+m = metadata(d, "panelimport")
+@assert (m["header"], m["N_g"], m["T"], nrow(d)) == (1, 2, 2, 4)
+round.(d.invest; digits = 1)
+```
+
+The first firm invested 317.6 in 1935 and 391.8 in 1936; the second
+invested 209.9 and 355.3. The four rows are sorted by firm, then year.
+
+For a table occupying `D5:F8`, `:F8` starts at D5. The first header row
+then refers to worksheet row 5. The physical column letters remain D
+through F. Formatting alone does not extend the populated rectangle.
+Starting at A1 gives code 198. Selecting only the header gives 2000.
+A populated time column without recognized periods gives 459; check
+the range before changing the date mask.

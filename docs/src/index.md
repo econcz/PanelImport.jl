@@ -8,7 +8,8 @@ Version 2.0.2 is the Julia port of Stata's [`xtimportu`](https://github.com/econ
 
 ```julia
 using Pkg
-Pkg.add(url = "https://github.com/econcz/PanelImport.jl")
+Pkg.add(url = "https://github.com/econcz/PanelImport.jl", rev = "v2.0.2")
+Pkg.add("DataFrames")  # used directly in the examples
 ```
 
 The package requires Julia ≥ 1.10 and depends on DataFrames.jl, XLSX.jl (Excel workbooks .xlsx and .xlsm) and ReadStatTables.jl (Stata datasets), all installed automatically. Delimited text and old binary Excel workbooks (.xls, Excel 97–2003) are read by the package itself.
@@ -18,10 +19,8 @@ The package requires Julia ≥ 1.10 and depends on DataFrames.jl, XLSX.jl (Excel
 ```julia
 using PanelImport, DataFrames
 
-write("gdp.csv", "Table 1. Real GDP growth, percent\n\n",
-      "Country;2020Q1;2020Q2;2020Q3\n", "Austria;-2,4;-11,8;11,3\n",
-      "Czechia;-3,1;-8,9;n/a\n\n", "Note: preliminary\n")
-d = panelimport("gdp.csv"; dpcomma = true)   # units, quarter, value
+f = joinpath(pkgdir(PanelImport), "test", "data", "examples", "gdp.csv")
+d = panelimport(f; dpcomma = true)   # units, quarter, value
 metadata(d, "panelimport")["freq"]            # "quarterly"
 ```
 

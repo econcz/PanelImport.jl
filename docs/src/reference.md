@@ -121,7 +121,7 @@ The column metadata `"label"` (`colmetadata(d, name, "label")`) holds the variab
 | `N` | `Int` | number of observations (rows) |
 | `N_g` | `Int` | number of units |
 | `T` | `Int` | number of periods of the header or the time column |
-| `header` | `Int` | the row of the file with the header (0 for a Stata dataset) |
+| `header` | `Int` | header row in the selected grid (0 if absent); count from the first selected Excel row and skip empty lines in delimited text |
 | `nonnumeric` | `Int` | number of cells with text that is not a number or a missing code, set to missing |
 | `duplicates` | `Int` | number of repeated rows left out or combined |
 | `first`, `last` | `String` | the first and last period, as Stata displays them: `2019`, `2020h1`, `1947q1`, `2023m1`, `2020w5`, `01jan2020` |
