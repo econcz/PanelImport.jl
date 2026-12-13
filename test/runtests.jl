@@ -99,8 +99,8 @@ end
 
 @testset "PanelImport.jl" begin
 
-@testset "the package version is 2.0.3" begin
-    @test pkgversion(PanelImport) == v"2.0.3"
+@testset "the package version is 2.0.4" begin
+    @test pkgversion(PanelImport) == v"2.0.4"
 end
 
 @testset "cases of xtimportu 2.0.2 as Stata" begin
@@ -414,6 +414,40 @@ end
         end
         @test e isa PanelImportError && e.code == 198
     end
+end
+
+@testset "fixes of version 2.0.4" begin
+    read204(f; kw...) = panelimport(joinpath(DATA, "in", "fix204", f); quiet = true, kw...)
+    function code204(f; kw...)
+        try
+            read204(f; kw...)
+        catch e
+            e isa PanelImportError || rethrow()
+            return e.code
+        end
+        return 0
+    end
+    for f in ("ghost_0_2021.csv", "ghost_22_memo.csv")
+        @test code204(f; timevar = "ghost") == 111
+    end
+    d = read204("moved.csv"; timevar = "obs", panel = "id")
+    @test metadata(d, "panelimport")["header"] == 3
+    @test d.price == [5]
+    for f in ("offset.xls", "offset.xlsx")
+        for cr in (nothing, ":E8", "C5:E8")
+            d = read204(f; panel = "C", cellrange = cr)
+            @test metadata(d, "panelimport")["header"] == 1
+            @test d.value == [11, 12, 21, 22]
+        end
+        @test code204(f; cellrange = "B4:E8") == 198
+        @test code204(f; cellrange = "C5:E5") == 2000
+    end
+    for cr in (":C3", "A2", "A2:C3")
+        d = read204("row2.xlsx"; cellrange = cr)
+        @test metadata(d, "panelimport")["header"] == 1
+        @test d.value == [2, 3]
+    end
+    @test code204("row2.xlsx"; cellrange = "A1") == 198
 end
 
 end

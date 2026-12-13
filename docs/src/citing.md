@@ -4,7 +4,7 @@
 
 If you use PanelImport.jl in your work, please cite the version of the package you used (`pkgversion(PanelImport)`):
 
-Bolotov, I. (2026). *PanelImport.jl: Import Time Series and Panel Data from Non-Trivial Spreadsheets and Text Files*. Julia package version 2.0.3. [https://github.com/econcz/PanelImport.jl](https://github.com/econcz/PanelImport.jl)
+Bolotov, I. (2026). *PanelImport.jl: Import Time Series and Panel Data from Non-Trivial Spreadsheets and Text Files*. Julia package version 2.0.4. [https://github.com/econcz/PanelImport.jl](https://github.com/econcz/PanelImport.jl)
 
 and the Stata command it ports:
 
@@ -16,7 +16,7 @@ Bolotov, I. (2020). XTIMPORTU: Stata module to import monthly, quarterly, half-y
   title   = {{PanelImport.jl}: Import Time Series and Panel Data from
              Non-Trivial Spreadsheets and Text Files},
   year    = {2026},
-  note    = {Julia package version 2.0.3},
+  note    = {Julia package version 2.0.4},
   url     = {https://github.com/econcz/PanelImport.jl}
 }
 

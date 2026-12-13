@@ -16,7 +16,7 @@ d = panelimport(file; type = nothing, panel = nothing, keep = nothing,
                 preformat = nothing, postformat = nothing, quiet = false)
 ```
 
-`panelimport()` imports time series and panel data from a non-trivial spreadsheet or text file and returns a `DataFrame` with one row per unit and period (see [How PanelImport Works](@ref how-panelimport-works)). The keywords correspond by name to the options of Stata's `xtimportu` 2.0.3 and to the arguments of `panelimport()` in rpanelimport, pypanelimport and mpanelimport ([Correspondence](@ref correspondence-with-stata-r-python-and-matlab)).
+`panelimport()` imports time series and panel data from a non-trivial spreadsheet or text file and returns a `DataFrame` with one row per unit and period (see [How PanelImport Works](@ref how-panelimport-works)). The keywords correspond by name to the options of Stata's `xtimportu` 2.0.4 and to the arguments of `panelimport()` in rpanelimport, pypanelimport and mpanelimport ([Correspondence](@ref correspondence-with-stata-r-python-and-matlab)).
 
 **Columns.** The keywords `panel`, `keep`, `series`, `labels` and `timevar` name columns of the table. A column is named by the name that `panelimport()` gives it (lower case, letters, digits and underscores: `"weosubjectcode"`), by its header text (`"WEO Subject Code"`), by its Excel letter (`"A"`, also for delimited text) or as `"v1"`, `"v2"`, ... (its position in the file); case does not matter. Several columns are given as a string of names separated by blanks (`"iso country"`) or as a vector (`["iso", "country"]`); a name with blanks must be given in a vector.
 
@@ -89,7 +89,7 @@ d = panelimport(file; type = nothing, panel = nothing, keep = nothing,
     The worksheet of a workbook, by name (case-insensitive if no name matches exactly) or by position. Without it, the first sheet is read, or the next one with periods if the first has none (with a note). `worksheet … not found` (601) otherwise.
 
 `cellrange` : *String* or `nothing`, default = `nothing` \
-    The range of a workbook that is read: `"B3:D5"`, `"B3"` (from B3 onward) or `":D5"` (through D5). Reversed or out-of-bounds ranges give error 198.
+    The range of a workbook that is read: `"B3:D5"`, `"B3"` (from B3 onward) or `":D5"` (through D5). Reversed or out-of-bounds ranges give error 198. Excel coordinates refer to the original sheet. If the used range is `C5:E8`, `C5`, `:E8` and `C5:E8` all select that range, with header row 1 if the header is at C5. An explicit start above or to the left of the used range gives error 198.
 
 `encoding` : *String* or `nothing`, default = `nothing` \
     The encoding of delimited text: `"utf-8"`, `"utf-16le"`, `"utf-16be"`, `"utf-16"` or `"latin1"` (also `"iso-8859-1"`, `"windows-1252"`, `"cp1252"`). By default, detected from the byte-order mark, the pattern of zero bytes (UTF-16 without a mark) and the validity of UTF-8.

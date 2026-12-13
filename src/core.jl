@@ -158,18 +158,29 @@ function _main(G0::AbstractMatrix{<:AbstractString}, vn0::Vector{String}, hdr::B
     end
     lc = tcol = 0
     nl = min(R, 500)
+    named = 0
     if o.timevar != ""
+        o.series != "" && _err("series() requires a wide table", 198)
         hd = fill("", C)
         target = _name(o.timevar, "-")
+        # Last matching heading before the first observation, across columns.
         for r in 1:R
+            count(!isempty, view(G, r, :)) < 2 && continue
+            P = _perv(G[r, :], mask, 365.0)
+            any(<(MV), view(P, :, 2)) && break
             for j in 1:C
-                _name(G[r, j], "") == target && (hd[j] = G[r, j])
+                if _name(G[r, j], "") == target
+                    named = r
+                    fill!(hd, "")
+                    hd[j] = G[r, j]
+                    break
+                end
             end
-            any(!isempty, hd) && break
         end
         kv = _cols(_tokens(o.timevar), vn, hd, vn, cc, "timevar()")
         length(kv) != 1 && _err("timevar(): one column required", 198)
         tcol = kv[1]
+        isempty(hd[tcol]) && (named = 0)
     else
         for j in 1:C
             P = _perv(G[1:nl, j], mask, F)
@@ -187,7 +198,7 @@ function _main(G0::AbstractMatrix{<:AbstractString}, vn0::Vector{String}, hdr::B
     if wide
         return _wide(G, vn, cc, rr, hdr, h, two, Ph, F, o)
     end
-    return _long(G, vn, cc, rr, hdr, tcol, F, o)
+    return _long(G, vn, cc, rr, hdr, tcol, named, F, o)
 end
 
 function _wide(G, vn, cc, rr, hdr, h, two, Ph, F, o)
@@ -389,26 +400,24 @@ function _wide(G, vn, cc, rr, hdr, h, two, Ph, F, o)
                    nonnum, dup, tv, o)
 end
 
-function _long(G, vn, cc, rr, hdr, tcol, F, o)
+function _long(G, vn, cc, rr, hdr, tcol, named, F, o)
     R, C = size(G)
     mask = o.tformat
     gen = o.generate
     tos = o.tostring
     nonnum = 0
     o.series != "" && _err("series() requires a wide table", 198)
-    P = _perv(G[:, tcol], mask, 365.0)
+    # Ignore dates in titles above a named header.
+    times = G[:, tcol]
+    times[1:named] .= ""
+    P = _perv(times, mask, 365.0)
     daily = P[:, 2] .== 365
     _days!(P, F, mask)
     # the header is the row above the first period of any frequency, or the
     # row of the name of timevar() above it (before the frequency selection)
     d1 = findfirst(<(MV), view(P, :, 2))
     d1 === nothing && _err("no time periods found in the time column", 459)
-    h = d1 > 1 ? d1 - 1 : 0
-    if o.timevar != ""
-        for r in 1:(d1 - 1)
-            _name(G[r, tcol], "") == _name(o.timevar, "-") && (h = r)
-        end
-    end
+    h = named > 0 ? named : d1 - 1
     F < MV && F <= 12 && !any(==(F), view(P, :, 2)) && (P = _down(P, F))
     ismv(F) && (F = _mode(P[:, 2]))
     Dr = F < MV ? findall(==(F), view(P, :, 2)) : Int[]

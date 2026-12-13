@@ -51,7 +51,7 @@ end
 Import time series and panel data from a non-trivial spreadsheet or text
 file (Excel, delimited text, IMF World Economic Outlook exports, Stata
 datasets) as units, a time variable and values: the Julia port of Stata's
-`xtimportu` 2.0.3.
+`xtimportu` 2.0.4.
 
 The file is read as a grid of strings; the header with the time periods
 ("wide" tables, also two rows of years over quarters or months) or the time
@@ -73,7 +73,9 @@ sorted by the units and time.
   identifiers kept (default: the constant ones); `series`: a column whose
   values name the series, each a variable; `labels`: columns whose values
   label the variables of `series`; `timevar`: the time column of a long
-  table. A named column can start below row 20.
+  table. There is no row limit for named headers. Among rows with at least
+  two nonempty cells, use the last matching row before any period appears
+  and its leftmost match. A data-only name gives error 111.
 - `regex`, `encode`: keep the rows whose identifiers match a regular
   expression; relabel the matches of its alternatives (`"a|b"`) with the
   names of `encode` (`"A|B"`).
@@ -97,7 +99,9 @@ sorted by the units and time.
   first row is kept).
 - `sheet` (a name or a position), `cellrange` (e.g. `"A3:D5"`): the sheet and
   range of a workbook (without `sheet`, the first sheet with periods).
-  Reversed or out-of-bounds ranges give error 198.
+  Addresses are absolute. An omitted start means the first used row and
+  column. The header counts from the first row read. Reversed ranges or
+  cells outside the used area give error 198.
 - `encoding` (e.g. `"latin1"`), `delimiter` (e.g. `";"` or `"tab"`): of
   delimited text (default: detected).
 - `preformat`: a function of the grid of strings (a `DataFrame` with the

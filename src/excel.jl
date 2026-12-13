@@ -25,16 +25,16 @@ function _colnumber(s::AbstractString)
 end
 
 # A starting cell, an endpoint prefixed by ":", or two ordered endpoints.
-function _parse_cellrange(s::AbstractString, nr, nc)
+function _parse_cellrange(s::AbstractString, fr, fc, nr, nc)
     s = strip(s)
-    startswith(s, ":") && (s = "A1" * s)
+    startswith(s, ":") && (s = string(_colletters(fc), fr, s))
     m = match(r"^([A-Za-z]{1,3})0*([0-9]{1,7})(?::([A-Za-z]{1,3})0*([0-9]{1,7}))?$", s)
     m === nothing && throw(PanelImportError("invalid cellrange(): $s"; code = 198))
     c1 = _colnumber(m[1])
     r1 = parse(Int, m[2])
     c2 = m[3] === nothing ? nc : _colnumber(m[3])
     r2 = m[4] === nothing ? nr : parse(Int, m[4])
-    1 <= r1 <= r2 <= nr && 1 <= c1 <= c2 <= nc ||
+    fr <= r1 <= r2 <= nr && fc <= c1 <= c2 <= nc ||
         throw(PanelImportError("invalid cellrange(): $s"; code = 198))
     (r1, c1, r2, c2)
 end
@@ -151,11 +151,8 @@ function _read_excel0(f::AbstractString, sheet, cellrange)
     names = XLSX.sheetnames(xf)
     k = _sheetindex(names, sheet)
     ws = xf[k]
-    dim = XLSX.get_dimension(ws)
     cells = Dict{Tuple{Int, Int}, String}()
     wb = XLSX.get_workbook(ws)
-    r1 = c1 = typemax(Int)
-    r2 = c2 = 0
     for row in XLSX.eachrow(ws)
         r = row.row
         for cell in values(row.rowcells)
@@ -165,14 +162,9 @@ function _read_excel0(f::AbstractString, sheet, cellrange)
             s = _xlsx_cellstring(wb, cell, v)
             s === nothing && continue
             cells[(r, c)] = s
-            r1 = min(r1, r); c1 = min(c1, c); r2 = max(r2, r); c2 = max(c2, c)
         end
     end
-    if dim !== nothing
-        r1 = min(r1, dim.start.row_number); c1 = min(c1, dim.start.column_number)
-        r2 = max(r2, dim.stop.row_number); c2 = max(c2, dim.stop.column_number)
-    end
-    return _cells_grid(cells, r1, c1, r2, c2, cellrange)
+    return _cells_grid(cells, cellrange)
 end
 
 function _sheetindex(names::Vector{String}, sheet)
@@ -212,12 +204,17 @@ function _xlsx_cellstring(wb, cell, v)
 end
 
 # cells (row, col) => text -> a grid from the used range (or cellrange)
-function _cells_grid(cells, r1, c1, r2, c2, cellrange)
-    if cellrange !== nothing
-        r1, c1, r2, c2 = _parse_cellrange(String(cellrange), r2, c2)
-    end
-    if isempty(cells) && cellrange === nothing
+function _cells_grid(cells, cellrange)
+    # DIMENSIONS can include blank margins and cells with only formatting.
+    filter!(p -> !isempty(last(p)), cells)
+    if isempty(cells)
+        cellrange === nothing || throw(PanelImportError("invalid cellrange(): $cellrange"; code = 198))
         return fill("", 0, 0), String[]
+    end
+    r1, r2 = extrema(first, keys(cells))
+    c1, c2 = extrema(last, keys(cells))
+    if cellrange !== nothing
+        r1, c1, r2, c2 = _parse_cellrange(String(cellrange), r1, c1, r2, c2)
     end
     nr = max(0, r2 - r1 + 1)
     nc = max(0, c2 - c1 + 1)
@@ -513,10 +510,6 @@ function _read_xls(f::AbstractString, sheet, cellrange)
         throw(PanelImportError("$f: damaged worksheet"; code = 603))
     p = r[3]
     cells = Dict{Tuple{Int, Int}, String}()
-    r1 = c1 = typemax(Int)
-    r2 = c2 = 0
-    dr1 = dc1 = typemax(Int)
-    dr2 = dc2 = 0
     function numcell(x, ixfe)
         ifmt = 1 <= ixfe + 1 <= length(bk.xfmt) ? bk.xfmt[ixfe + 1] : 0
         if _isdatefmt(ifmt, get(bk.fmts, ifmt, "")) && isfinite(x) && x >= 0 &&
@@ -527,8 +520,6 @@ function _read_xls(f::AbstractString, sheet, cellrange)
     end
     function put!(row, col, s)
         cells[(row + 1, col + 1)] = s
-        r1 = min(r1, row + 1); c1 = min(c1, col + 1)
-        r2 = max(r2, row + 1); c2 = max(c2, col + 1)
     end
     pending = nothing                       # a FORMULA waiting for STRING
     while true
@@ -536,12 +527,7 @@ function _read_xls(f::AbstractString, sheet, cellrange)
         r === nothing && break
         t, d, p = r
         t == 0x000a && break
-        if t == 0x0200 && length(d) >= 12                     # DIMENSIONS
-            dr1 = Int(_u32(d, 1)) + 1
-            dr2 = Int(_u32(d, 5))
-            dc1 = Int(_u16(d, 9)) + 1
-            dc2 = Int(_u16(d, 11))
-        elseif t == 0x0203                                    # NUMBER
+        if t == 0x0203                                        # NUMBER
             put!(_u16(d, 1), _u16(d, 3), numcell(_f64(d, 7), _u16(d, 5)))
         elseif t == 0x027e                                    # RK
             put!(_u16(d, 1), _u16(d, 3), numcell(_rk(_u32(d, 7)), _u16(d, 5)))
@@ -588,13 +574,7 @@ function _read_xls(f::AbstractString, sheet, cellrange)
             pending = nothing
         end
     end
-    if dr1 < typemax(Int)
-        r1 = min(r1, dr1); c1 = min(c1, dc1); r2 = max(r2, dr2); c2 = max(c2, dc2)
-    end
-    for (key, v) in collect(cells)
-        v == "" && delete!(cells, key)
-    end
-    _cells_grid(cells, r1, c1, r2, c2, cellrange)
+    _cells_grid(cells, cellrange)
 end
 
 function _xlerr(v)
