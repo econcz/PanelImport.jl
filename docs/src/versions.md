@@ -2,7 +2,7 @@
 
 ## [Julia-Specific Differences](@id julia-specific-differences)
 
-PanelImport.jl 2.0.4 is a port of the Mata code of Stata's `xtimportu` 2.0.4 and, like rpanelimport, pypanelimport and mpanelimport 2.0.4, gives the same units, periods, values, variable names and labels and stored results. The differences from Stata (and, where noted, from the other ports) are:
+PanelImport.jl 2.0.2 is a port of the Mata code of Stata's `xtimportu` 2.0.2 and, like rpanelimport, pypanelimport and mpanelimport 2.0.2, gives the same units, periods, values, variable names and labels and stored results. The differences from Stata (and, where noted, from the other ports) are:
 
 - **Interface.** `panelimport(file; ...)` returns a `DataFrame` instead of replacing the data in memory; the options are keywords with the names of the Stata options (`panel` for `panelvar()`, `delimiter` for `delimiters()`), and the flags are `Bool`s. Stata's `export()` and `saving()` correspond to writing the `DataFrame` (e.g. with ReadStatTables.jl's `writestat` or CSV.jl); `clear` has no counterpart.
 - **Types.** The time variable `year` is an `Int`, and the other frequencies are the `Date` of the first day of the period (Stata: `%t`-formatted integers; Python: dates; R: `Date`); missing values are `missing`, and value columns are `Union{Missing, Float64}` (`Float32` with `float`). Numeric identifiers are `Float64`, as Stata stores them as doubles (pypanelimport stores whole numbers as `int64`).
@@ -11,13 +11,13 @@ PanelImport.jl 2.0.4 is a port of the Mata code of Stata's `xtimportu` 2.0.4 and
 - **`preformat` and `postformat`** are Julia functions of a `DataFrame` (Stata: commands run on the data in memory), which must return a `DataFrame`.
 - **Readers.** .xlsx and .xlsm workbooks are read with XLSX.jl, Stata datasets with ReadStatTables.jl, and binary .xls workbooks (BIFF8) and delimited text by the package itself, so that the grid of strings is that of Stata's `import excel ..., allstring` and `import delimited ..., stringcols(_all)`.
 - **Regular expressions.** `regex` and `encode` use PCRE (Stata: ICU), which differ in rare constructs.
-- **Options of version 1.** `firstrow`, `varnames()`, `case()`, `force`, `replace`, `drop` and `tdestring` of version 1 of the Stata command (which Stata 2.0.4 accepts and ignores) have no counterpart, and Stata's other `import` subcommands (`sas`, `spss`, ...) are not ported.
+- **Options of version 1.** `firstrow`, `varnames()`, `case()`, `force`, `replace`, `drop` and `tdestring` of version 1 of the Stata command (which Stata 2.0.2 accepts and ignores) have no counterpart, and Stata's other `import` subcommands (`sas`, `spss`, ...) are not ported.
 
 ## [Correspondence with Stata, R, Python and MATLAB](@id correspondence-with-stata-r-python-and-matlab)
 
-The same function exists for Stata ([xtimportu](https://github.com/econcz/stata-xtimportu) 2.0.4), R ([rpanelimport](https://github.com/econcz/rpanelimport)), Python ([pypanelimport](https://github.com/econcz/pypanelimport)) and MATLAB/GNU Octave ([mpanelimport](https://github.com/econcz/mpanelimport)), all version 2.0.4. All ports have the same arguments and give the same results; each one is checked against the 97 cases of Stata's results.
+The same function exists for Stata ([xtimportu](https://github.com/econcz/stata-xtimportu) 2.0.2), R ([rpanelimport](https://github.com/econcz/rpanelimport)), Python ([pypanelimport](https://github.com/econcz/pypanelimport)) and MATLAB/GNU Octave ([mpanelimport](https://github.com/econcz/mpanelimport)), all version 2.0.2. All ports have the same arguments and give the same results; each one is checked against the 97 cases of Stata's results.
 
-| Feature | Stata (xtimportu 2.0.4) | R (rpanelimport 2.0.4) | Python (pypanelimport 2.0.4) | Julia (PanelImport.jl 2.0.4) | MATLAB/Octave (mpanelimport 2.0.4) |
+| Feature | Stata (xtimportu 2.0.2) | R (rpanelimport 2.0.2) | Python (pypanelimport 2.0.2) | Julia (PanelImport.jl 2.0.2) | MATLAB/Octave (mpanelimport 2.0.2) |
 |:---|:---|:---|:---|:---|:---|
 | call | `xtimportu excel\|delimited\|use file, clear` | `panelimport(file)` | `panelimport.panelimport(file)` | `PanelImport.panelimport(file)` | `panelimport(file)` |
 | file type | subcommand | `type` | `type` | `type` | `'type'` |
@@ -36,36 +36,23 @@ The same function exists for Stata ([xtimportu](https://github.com/econcz/stata-
 
 ## [Agreement with Stata](@id agreement-with-stata)
 
-The comparison runner of the ports reads the 97 cases of the certification set of `xtimportu` 2.0.4 (Stata 19): Excel workbooks (.xlsx and binary .xls), CSV, TSV and text files of the IMF, World Bank, Eurostat, OECD, ECB, BIS, Bank of England, Czech National Bank, Fed, FRED, ILO, ONS and Our World in Data, UTF-16 and Latin-1 text, Stata datasets, HTML and XML decoys and synthetic edge cases. In all 97 cases (89 results and 8 errors), the stored results, the variable names, types and labels and every cell agree with Stata (numbers to a relative 10⁻¹⁰). A second battery of 867 cases (synthetic files with many layouts, period spellings, value formats, encodings and option sets, and more option sets on the files of the first battery, with the results of Stata 19) also agrees in all 867 cases, and so does a third battery of 251 cases from an independent test (quoted line breaks, mixed frequencies, invalid dates, damaged workbooks, header-only and empty files, the World Economic Outlook database of 2026 and option errors, with the results of Stata 19 and `xtimportu` 2.0.4). Labels are compared in their first 80 characters, the length of Stata's variable labels. A fourth battery checks daily observations against reported totals, distant headers, Excel ranges and quoted line breaks. All 218 cases agree with Stata. A fifth battery adds 244 cases, including false headers and worksheets with blank margins. All 1,677 cases agree with Stata.
+The comparison runner of the ports reads the 97 cases of the certification set of `xtimportu` 2.0.2 (Stata 19): Excel workbooks (.xlsx and binary .xls), CSV, TSV and text files of the IMF, World Bank, Eurostat, OECD, ECB, BIS, Bank of England, Czech National Bank, Fed, FRED, ILO, ONS and Our World in Data, UTF-16 and Latin-1 text, Stata datasets, HTML and XML decoys and synthetic edge cases. In all 97 cases (89 results and 8 errors), the stored results, the variable names, types and labels and every cell agree with Stata (numbers to a relative 10⁻¹⁰). A second battery of 867 cases (synthetic files with many layouts, period spellings, value formats, encodings and option sets, and more option sets on the files of the first battery, with the results of Stata 19) also agrees in all 867 cases, and so does a third battery of 251 cases from an independent test (quoted line breaks, mixed frequencies, invalid dates, damaged workbooks, header-only and empty files, the World Economic Outlook database of 2026 and option errors, with the results of Stata 19 and `xtimportu` 2.0.2). Labels are compared in their first 80 characters, the length of Stata's variable labels. A fourth battery checks daily observations against reported totals, distant headers, Excel ranges and quoted line breaks. All 218 cases agree with Stata. A fifth battery adds 244 cases, including false headers and worksheets with blank margins. A sixth battery adds 286 cases, including Excel sheets with formatted but empty margins. All 1,963 cases agree with Stata. An independent audit checked 215 additional cases and found no discrepancies across the six runtimes.
 
-The test suite (`Pkg.test("PanelImport")`, 261 tests, passing on Julia 1.13) runs the 75 of the 97 cases whose inputs are small enough to ship (in `test/data`, with Stata's results; for the errors, also the return code), the regression tests of versions 2.0.2, 2.0.3 and 2.0.4, the examples of the help file and of this manual, the period formats of the Methods of the help file, the readers and the options.
+The test suite (`Pkg.test("PanelImport")`, 261 tests, passing on Julia 1.13) runs the 75 of the 97 cases whose inputs are small enough to ship (in `test/data`, with Stata's results; for the errors, also the return code), the regression tests for 2.0.2, the examples of the help file and of this manual, the period formats of the Methods of the help file, the readers and the options.
 
 ```julia
 using Pkg; Pkg.test("PanelImport")
 ```
 
-## [What's New in 2.0.4](@id whats-new-in-204)
-
-- `timevar` no longer treats a data value as a column name. It uses the last matching header before the data, even if an earlier match is in another column.
-- Excel coordinates refer to the original sheet. If the used range is `C5:E8`, `C5`, `:E8` and `C5:E8` all select that range, with header row 1 if the header is at C5. An explicit start above or to the left of the used range gives error 198.
-
-## [What's New in 2.0.3](@id whats-new-in-203)
-
-- In a long table, a reported year, half year, quarter or month takes precedence over daily observations for that unit and period. The importer drops the overlapping days before counting duplicates or aggregating, regardless of row order. It keeps days for other units and periods.
-- `timevar` now finds a named column even when its header is below row 20.
-- Excel ranges must be ordered and within the worksheet's used bounds. Use `A1:C3`, `B2` (from B2 onward) or `:C3` (through C3). Invalid ranges, including `B2:`, give error 198.
-- Quoted text preserves lone CR, LF and CR LF separately, including when they occur in the same cell.
-- The HTML manual can also be built from a source archive without Git metadata.
-
 ## [What's New in 2.0.2](@id whats-new-in-202)
 
-Version 2.0.2 ports the corrections of Stata's `xtimportu` 2.0.2, made after an independent test of the five language versions; the full list is in [CHANGELOG.md](https://github.com/econcz/PanelImport.jl/blob/main/CHANGELOG.md).
-
-- A time column without any period (e.g. text, or compact dates such as `20240228` without `tformat`) throws *no time periods found in the time column* (459); before, an internal error (`InexactError`) was thrown.
-- The header of a long table is found before the rows are selected by frequency, so that a first row of another frequency (e.g. a year above months with `tfrequency = "M"`) no longer takes the place of the header.
-- Requests to convert weeks to years, half years, quarters or months give a clear error (459).
-- Line breaks within quoted cells of text files are kept as in the file (CR LF or LF); before, CR LF became CR.
-- Errors carry Stata's return codes, and every message ends with them (*… (r(601))*): a damaged workbook (.xlsx or .xls) gives 603 instead of a raw reader error (`ArgumentError`, `BoundsError`), a missing worksheet 601.
+- Long tables use the header before filtering by frequency. A named `timevar` can be below row 20. The last matching header before the data wins, even if the name moves to another column. A data value cannot supply the name.
+- A reported year, half year, quarter, or month takes precedence over daily observations for that unit and period. Days still contribute where no total is reported.
+- Populated cells determine the worksheet bounds. Formatting alone does not extend them. Column letters refer to the original worksheet, and header rows are counted from the selected grid. For example, if the data occupy `C5:E8`, then `C5`, `:E8`, and `C5:E8` select the same range. Invalid, reversed, or out-of-bounds ranges give error 198.
+- Quoted fields preserve CR, LF, and CR LF exactly, even in the same cell.
+- A time column without recognizable periods and unsupported conversions from weeks give error 459. A blank selection inside a table or a header without observations gives error 2000.
+- Error messages end in the Stata return code, for example ` (r(601))` for a missing worksheet. A damaged workbook gives error 603.
+- The HTML manual can also be built from a source archive without Git metadata.
 
 ## [What's New in 2.0.0](@id whats-new-in-200)
 

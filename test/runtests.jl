@@ -99,8 +99,8 @@ end
 
 @testset "PanelImport.jl" begin
 
-@testset "the package version is 2.0.4" begin
-    @test pkgversion(PanelImport) == v"2.0.4"
+@testset "the package version is 2.0.2" begin
+    @test pkgversion(PanelImport) == v"2.0.2"
 end
 
 @testset "cases of xtimportu 2.0.2 as Stata" begin
@@ -387,7 +387,7 @@ end
     @test endswith(e.message, " (r(111))")
 end
 
-@testset "fixes of version 2.0.3" begin
+@testset "daily fallback, ranges and quoted line breaks" begin
     mktempdir() do tmp
         f = joinpath(tmp, "input.csv")
         x = ["X,2024-02-28,2", "X,2024-02-29,3", "X,2024,5"]
@@ -416,7 +416,7 @@ end
     end
 end
 
-@testset "fixes of version 2.0.4" begin
+@testset "named headers and physical Excel coordinates" begin
     read204(f; kw...) = panelimport(joinpath(DATA, "in", "fix204", f); quiet = true, kw...)
     function code204(f; kw...)
         try

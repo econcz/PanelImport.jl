@@ -51,7 +51,7 @@ end
 Import time series and panel data from a non-trivial spreadsheet or text
 file (Excel, delimited text, IMF World Economic Outlook exports, Stata
 datasets) as units, a time variable and values: the Julia port of Stata's
-`xtimportu` 2.0.4.
+`xtimportu` 2.0.2.
 
 The file is read as a grid of strings; the header with the time periods
 ("wide" tables, also two rows of years over quarters or months) or the time

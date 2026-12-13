@@ -4,7 +4,7 @@
 
 Statistical offices and international organizations publish tables for people, not for programs: a title above the table, the years across the top, the countries down the side, a footnote below, `n/a` or `..` for missing values, perhaps a second header row with the quarters of every year, or the series of several indicators stacked in one sheet. PanelImport.jl reads such a file as a grid of strings, as a person would look at it, finds the row with the time periods (or the column of dates of a long table), the identifiers to its left, the rows of data below it and the numbers in them, and returns a tidy panel in long format, ready for `groupby`, a regression or a join with other panels.
 
-The steps below are those of the Mata code of `xtimportu` 2.0.4, ported function by function; the names of its Mata functions (`_xu_main()`, `_xu_per()`, ...) are given in the comments of the source.
+The steps below are those of the Mata code of `xtimportu` 2.0.2, ported function by function; the names of its Mata functions (`_xu_main()`, `_xu_per()`, ...) are given in the comments of the source.
 
 ## [Reading](@id reading)
 
