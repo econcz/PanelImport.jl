@@ -8,7 +8,7 @@ Version 2.0.2 is the Julia port of Stata's [`xtimportu`](https://github.com/econ
 
 ```julia
 using Pkg
-Pkg.add(url = "https://github.com/econcz/PanelImport.jl", rev = "v2.0.2")
+Pkg.add("PanelImport")
 Pkg.add("DataFrames")  # used directly in the examples
 ```
 
